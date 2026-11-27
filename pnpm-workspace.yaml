@@ -1,4 +1,10 @@
 packages:
   - up2k
+
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: false
+  vue-demi: true
+
 patchedDependencies:
   reka-ui: patches/reka-ui.patch
