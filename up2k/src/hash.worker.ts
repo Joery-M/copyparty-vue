@@ -39,7 +39,7 @@ async function getHasher(): Promise<Hasher> {
         const sha512 = await createSHA512();
         const test = sha512.init().update(testData).digest('binary');
         if (test[51] === 69) {
-            return (hasher = async (d) => sha512.init().update(d).digest('binary'));
+            return (hasher = async (d) => sha512.init().update(new Uint8Array(d)).digest('binary'));
         }
     } catch (err) {
         console.error('Could not use hash-wasm', err);
