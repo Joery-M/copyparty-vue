@@ -16,7 +16,7 @@ const props = defineProps<{ title: string; description: string }>();
 const isOpen = defineModel<boolean>('open', { required: true });
 const emits = defineEmits<{ closing: []; closed: [] }>();
 
-useShortcutGuard('drawer-viewer');
+useShortcutGuard('drawer-viewer', isOpen);
 </script>
 
 <template>
