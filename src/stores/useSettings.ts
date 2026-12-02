@@ -20,6 +20,10 @@ const DEFAULT_SETTINGS = {
             volume: 1,
             muted: false,
         },
+        audio: {
+            volume: 1,
+            muted: false,
+        },
     },
     fileView: {
         pageSize: 50,

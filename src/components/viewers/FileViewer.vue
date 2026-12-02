@@ -23,6 +23,7 @@ const viewerType = computed(() => {
         case FileClassification.RasterImage:
         case FileClassification.VectorImage:
         case FileClassification.Video:
+        case FileClassification.Audio:
             return 'dialog';
     }
     return undefined;
@@ -39,6 +40,8 @@ const currentEditor = computedAsync(async () => {
         case FileClassification.VectorImage:
         case FileClassification.Video:
             return import('./MediaViewer.vue').then((r) => r.default);
+        case FileClassification.Audio:
+            return import('./AudioViewer.vue').then((r) => r.default);
     }
 });
 

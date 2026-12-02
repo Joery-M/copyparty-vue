@@ -38,44 +38,83 @@ const richTextTypes = new Set([
 ]);
 
 const audioTypes = new Set([
-    'wav',
-    'mp3',
     'aac',
-    'ogg',
-    'flac',
-    'opus',
-    'm4a',
-    'aiff',
-    'aif',
     'ac3',
+    'aif',
+    'aiff',
     'alac',
     'alaw',
     'amr',
     'ape',
     'au',
+    'bc',
+    'bf',
+    'br',
+    'stm',
     'dfpwm',
     'dts',
+    'flac',
     'gsm',
     'it',
+    'itgz',
+    'itxz',
+    'itz',
+    'm4a',
     'm4b',
     'm4r',
+    'mdgz',
+    'mdxz',
+    'mdz',
+    'mka',
     'mo3',
     'mod',
     'mp2',
+    'mp3',
     'mpc',
     'mptm',
     'mt2',
     'mulaw',
+    'oga',
+    'ogg',
     'okt',
+    'opus',
     'ra',
     's3m',
+    's3gz',
+    's3xz',
+    's3z',
     'tak',
     'tta',
     'ulaw',
+    'wav',
     'wma',
     'wv',
     'xm',
+    'xmgz',
+    'xmxz',
+    'xmz',
     'xpk',
+    '3gp',
+    'asf',
+    'avi',
+    'flv',
+    'm4v',
+    'mkv',
+    'mov',
+    'mp4',
+    'mpeg',
+    'mpeg2',
+    'mpegts',
+    'mpg',
+    'mpg2',
+    'nut',
+    'ogm',
+    'ogv',
+    'rm',
+    'ts',
+    'vob',
+    'webm',
+    'wmv',
 ]);
 
 // Start with the smaller functions and work up
@@ -94,11 +133,12 @@ export function classifyExtension(ext: string | null | undefined) {
 }
 
 export function canView(ext: FileClassification) {
-    return [
-        FileClassification.PlainText,
-        FileClassification.RichText,
-        FileClassification.RasterImage,
-        FileClassification.VectorImage,
-        FileClassification.Video,
-    ].includes(ext);
+    return (
+        ext === FileClassification.PlainText ||
+        ext === FileClassification.RichText ||
+        ext === FileClassification.RasterImage ||
+        ext === FileClassification.VectorImage ||
+        ext === FileClassification.Video ||
+        ext === FileClassification.Audio
+    );
 }

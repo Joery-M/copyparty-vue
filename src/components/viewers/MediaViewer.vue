@@ -28,7 +28,7 @@ import {
     watchImmediate,
     whenever,
 } from '@vueuse/core';
-import { computed, ref, useTemplateRef, watchEffect } from 'vue';
+import { computed, ref, useId, useTemplateRef, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 
 import type { FileEntry } from '@/lib/interop';
@@ -60,6 +60,7 @@ const preferrersReducedMotion = usePreferredReducedMotion();
 const previewStore = usePreview();
 const router = useRouter();
 const routeState = useRouteState();
+const wrapperId = useId();
 
 const backgroundClass = computed(() => {
     if (isLoading.value) return {};
@@ -314,6 +315,7 @@ function gotoSiblingMedia(index: 0 | 1) {
     <div
         class="wrapper"
         ref="wrapper"
+        :id="wrapperId"
         :class="{
             isFullScreen: fullscreenElement.isFullscreen.value,
             hideCursor: isIdle.idle.value,
@@ -382,6 +384,7 @@ function gotoSiblingMedia(index: 0 | 1) {
             :class="{ hide: hideVideoControls, overlap: isOverlappingVideoControls }"
             :file
             :hide="hideVideoControls"
+            :wrapper-id
         />
         <DialogFooter
             ref="controls"

@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import type { _JSONPrimitive } from '@pinia/colada';
 import type { HTMLAttributes } from 'vue';
 
 import { Pause, Play, Volume, Volume1, Volume2, VolumeOff } from '@lucide/vue';
 import { useQueryCache } from '@pinia/colada';
-import { useEventListener, watchThrottled, whenever } from '@vueuse/core';
-import { onBeforeUnmount, onMounted, ref, shallowRef, watchEffect } from 'vue';
+import { computedAsync, useEventListener, watchThrottled, whenever } from '@vueuse/core';
+import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
 
-import type { FileEntry } from '@/lib/interop';
+import type { AnyDirectoryEntry, FileEntry } from '@/lib/interop';
 
 import { API, getApiUrl } from '@/lib/api';
 import { formatTimeNoMs } from '@/lib/format';
@@ -24,6 +23,7 @@ const props = defineProps<{
     class?: HTMLAttributes['class'];
     file: FileEntry;
     hide: boolean;
+    wrapperId: string;
 }>();
 
 const queryCache = useQueryCache();
@@ -86,8 +86,10 @@ const buffered = ref(0);
 
 const updateBuffered = () => {
     const ranges = props.video.buffered;
+    const curTime = props.video.currentTime;
     let max = 0;
     for (var i = 0; i < ranges.length; i++) {
+        if (ranges.start(i) > curTime) break;
         const end = ranges.end(i);
         if (end > max) max = end;
     }
@@ -121,20 +123,27 @@ const getArtwork = (th: string, type: string) => ({
     type,
 });
 
+const originalEntry = computedAsync(() =>
+    queryCache
+        .refresh(queryCache.ensure(API.getListDirectoryQuery(props.file.fullPath.slice(0, -1))))
+        .then(
+            (r) =>
+                r.data?.entries.find((v) => v.name === props.file.name) as
+                    | AnyDirectoryEntry
+                    | undefined
+        )
+);
+
 onMounted(async () => {
     if (!('mediaSession' in navigator)) return;
     isMounted.value = true;
 
-    const tags = shallowRef<Map<string, _JSONPrimitive>>();
-    queryCache
-        .refresh(queryCache.ensure(API.getListDirectoryQuery(props.file.fullPath.slice(0, -1))))
-        .then((r) => (tags.value = r.data?.entries.find((v) => v.name === props.file.name)?.tags));
+    const tags = computed(() => originalEntry.value?.tags ?? props.file.tags);
 
     watchEffect(() => {
-        const title =
-            stringOrUndefined((tags.value ?? props.file.tags).get('title')) ?? props.file.name;
-        const album = stringOrUndefined((tags.value ?? props.file.tags).get('album'));
-        const artist = stringOrUndefined((tags.value ?? props.file.tags).get('artist'));
+        const title = stringOrUndefined(tags.value.get('title')) ?? props.file.name;
+        const album = stringOrUndefined(tags.value.get('album'));
+        const artist = stringOrUndefined(tags.value.get('artist'));
 
         navigator.mediaSession.metadata = new MediaMetadata({
             title,
@@ -237,7 +246,7 @@ onBeforeUnmount(() => {
                     <Volume v-else />
                 </Button>
             </HoverCardTrigger>
-            <HoverCardContent class="w-min h-min p-0 py-2.5" teleport-to=".wrapper">
+            <HoverCardContent class="w-min h-min p-0 py-2.5" :teleport-to="'#' + wrapperId">
                 <Slider
                     class="min-h-24! px-2.5"
                     @wheel="volume += $event.deltaY / -1000"

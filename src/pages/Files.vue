@@ -78,6 +78,7 @@ const gridView = refWithInit(() => {
         (e) =>
             e.classification === FileClassification.RasterImage ||
             e.classification === FileClassification.VectorImage ||
+            e.classification === FileClassification.Audio ||
             e.classification === FileClassification.Video
     );
     return mediaItems.length / items.length > 0.4;

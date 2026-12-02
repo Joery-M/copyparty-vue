@@ -45,14 +45,14 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
         <SliderThumb
           data-slot="slider-thumb"
           :data-vertical="props.orientation === 'vertical' ? '' : undefined"
-          class="relative size-3 rounded-md border bg-foreground ring-foreground transition-[color,box-shadow] after:absolute after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
+          class="relative size-3 rounded-md border border-foreground bg-foreground ring-foreground transition-[color,box-shadow] after:absolute after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
         />
       </Tooltip>
       <SliderThumb
           v-else
           data-slot="slider-thumb"
           :data-vertical="props.orientation === 'vertical' ? '' : undefined"
-          class="relative size-3 rounded-md border bg-foreground ring-foreground transition-[color,box-shadow] after:absolute after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
+          class="relative size-3 rounded-md border border-foreground bg-foreground ring-foreground transition-[color,box-shadow] after:absolute after:-inset-2 hover:ring-1 focus-visible:ring-1 focus-visible:outline-hidden block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
     />
     </template>
   </SliderRoot>
