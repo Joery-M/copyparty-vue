@@ -20,10 +20,14 @@ const baseUrl = stringifyParsedURL({
     ),
 });
 
-export function getApiUrl(strings: string[], params?: QueryObject, noEncode = false): string {
+export type UrlQueryObject = QueryObject | string[];
+
+export function getApiUrl(strings: string[], params?: UrlQueryObject, noEncode = false): string {
     const parts = Array.isArray(strings) ? strings : [strings];
     const resolved = resolveURL(baseUrl, ...(noEncode ? parts : parts.map(encodeURIComponent)));
-    if (params) {
+    if (Array.isArray(params)) {
+        return withQuery(resolved, Object.fromEntries(params.map((s) => [s, ''])));
+    } else if (params) {
         return withQuery(resolved, params);
     } else {
         return resolved;
@@ -61,7 +65,7 @@ export namespace API {
     };
 
     export function getFileTreeRecursive(path: string[], signal: AbortSignal) {
-        return fetch(getApiUrl(path, { tree: null }, true), { signal })
+        return fetch(getApiUrl(path, ['tree'], true), { signal })
             .then((r) => extractError(r))
             .then((r) => jsonResponse<FileTreeResponseRecursive>(r))
             .then((res) => {
@@ -158,7 +162,7 @@ export namespace API {
         path: string[],
         signal?: AbortSignal
     ): Promise<ListDirectoryParsedResponse> {
-        return fetch(getApiUrl(path, { ls: '' }), {
+        return fetch(getApiUrl(path, ['ls']), {
             signal,
             headers: { Accept: 'application/json' },
         })
@@ -251,7 +255,7 @@ export namespace API {
     }
 
     export function login(pwd: string, uname?: string) {
-        return fetch(getApiUrl([], { login: '' }), {
+        return fetch(getApiUrl([], ['login']), {
             method: 'POST',
             headers: {
                 'Content-Encoding': 'application/json',
@@ -268,7 +272,7 @@ export namespace API {
     }
 
     export function logout() {
-        return fetch(getApiUrl([], { logout: '' }), {
+        return fetch(getApiUrl([], ['logout']), {
             method: 'POST',
             headers: { 'Content-Encoding': 'application/json' },
             body: JSON.stringify({}),
@@ -284,7 +288,7 @@ export namespace API {
 
     export function rm(paths: string[][]) {
         const body = paths.map((p) => ['', ...p, ''].join('/'));
-        return fetch(getApiUrl([], { delete: '' }), {
+        return fetch(getApiUrl([], ['delete']), {
             method: 'POST',
             headers: { 'Content-Encoding': 'application/json' },
             body: JSON.stringify(body),
@@ -309,7 +313,7 @@ export namespace API {
             q: query,
             n: count,
         };
-        return fetch(getApiUrl([], { srch: '' }), {
+        return fetch(getApiUrl([], ['srch']), {
             method: 'POST',
             signal,
             headers: { 'Content-Encoding': 'application/json' },

@@ -42,7 +42,7 @@ sanitizer.addHook('afterSanitizeElements', (node) => {
 
     // Create URL relative to cwd
     const path = joinRelativeURL(...routeState.dir, parsed.pathname).split('/');
-    node.src = getApiUrl(path, { raw: '', cache: '' }, true);
+    node.src = getApiUrl(path, ['raw', 'cache'], true);
 
     // If the img is not directly wrapped in an anchor tag, add our own
     if (!(node.parentNode instanceof HTMLAnchorElement)) {
@@ -80,7 +80,7 @@ sanitizer.addHook('afterSanitizeElements', (node) => {
 
     // Create URL relative to cwd
     const path = joinRelativeURL(...routeState.dir, parsed.pathname).split('/');
-    node.src = getApiUrl(path, { raw: '', cache: '' }, true);
+    node.src = getApiUrl(path, ['raw', 'cache'], true);
 });
 // This hook adds target="_blank" to anchor tags that aren't in this page
 sanitizer.addHook('afterSanitizeElements', (node) => {

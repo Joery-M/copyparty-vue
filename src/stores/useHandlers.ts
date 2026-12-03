@@ -1,5 +1,3 @@
-import type { QueryObject } from 'ufo';
-
 import { useQueryCache } from '@pinia/colada';
 import { defineStore } from 'pinia';
 import { withTrailingSlash } from 'ufo';
@@ -7,6 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { toast } from 'vue-sonner';
 
+import type { UrlQueryObject } from '@/lib/api';
 import type { AnyDirectoryEntry } from '@/lib/interop';
 
 import { API, getApiUrl } from '@/lib/api';
@@ -36,12 +35,12 @@ export const useHandlers = defineStore('handlers', () => {
         },
         download(file: AnyDirectoryEntry) {
             const aTag = document.createElement('a');
-            aTag.setAttribute('href', getApiUrl(file.fullPath, { dl: '' }));
+            aTag.setAttribute('href', getApiUrl(file.fullPath, ['dl']));
             aTag.setAttribute('download', file.name);
             aTag.click();
             aTag.remove();
         },
-        downloadArchive(dir: string[], files: AnyDirectoryEntry[], params: QueryObject) {
+        downloadArchive(dir: string[], files: AnyDirectoryEntry[], params: UrlQueryObject) {
             // Check if it is a single directory that's being downloaded
             const isSingleDir = files.length === 1 && files[0] instanceof Directory;
             if (isSingleDir) {
@@ -152,7 +151,7 @@ export const useHandlers = defineStore('handlers', () => {
                 // Fetch to get content type and potentially the body
                 let fetched;
                 if (entry.classification !== FileClassification.Directory) {
-                    fetched = await fetch(getApiUrl(entry.fullPath, { dl: '' })).then((r) => {
+                    fetched = await fetch(getApiUrl(entry.fullPath, ['dl'])).then((r) => {
                         const type = (r.headers.get('content-type') ?? '').split(';')[0];
 
                         // Only continue with body if the browser supports copying the file type

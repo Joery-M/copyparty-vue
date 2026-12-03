@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import type { QueryObject } from 'ufo';
-
 import { Download, ExternalLink, FileVideo, Image, TextInitial } from '@lucide/vue';
 import { useFileDialog } from '@vueuse/core';
 import { injectMenuContext } from 'reka-ui/internal';
 import { computed } from 'vue';
 
+import type { UrlQueryObject } from '@/lib/api';
 import type { AnyDirectoryEntry } from '@/lib/interop';
 
 import { API } from '@/lib/api';
@@ -64,7 +63,7 @@ useShortcutGuard('context-menu');
 
 const selection = computed(() => fileSelection.selectedFiles);
 
-const downloadArchive = (params: QueryObject) =>
+const downloadArchive = (params: UrlQueryObject) =>
     handlers.downloadArchive(props.dir, Array.from(selection.value), params);
 </script>
 
@@ -119,15 +118,12 @@ const downloadArchive = (params: QueryObject) =>
     <template v-if="selection.size > 0">
         <ContextMenuSeparator v-if="file" />
         <ContextMenuSub>
-            <ContextMenuItem
-                @click="downloadArchive({ zip: '' })"
-                class="float-left rounded-r-none"
-            >
+            <ContextMenuItem @click="downloadArchive(['zip'])" class="float-left rounded-r-none">
                 {{ $t('actions.archive.zip_long', selection.size) }}
             </ContextMenuItem>
             <ContextMenuSubTrigger class="rounded-l-none" />
             <ContextMenuSubContent>
-                <ContextMenuItem @click="downloadArchive({ tar: '' })">
+                <ContextMenuItem @click="downloadArchive(['tar'])">
                     {{ $t('actions.archive.tar') }}
                 </ContextMenuItem>
                 <ContextMenuItem @click="downloadArchive({ tar: 'gz' })">

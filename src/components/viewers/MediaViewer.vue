@@ -53,7 +53,7 @@ import { Select, SelectContent, SelectGroup, SelectItem } from '@shadcn/select';
 
 const props = defineProps<{ file: FileEntry }>();
 
-const mediaUrl = computed(() => getApiUrl(props.file.fullPath, { raw: '' }));
+const mediaUrl = computed(() => getApiUrl(props.file.fullPath, ['raw']));
 
 const settings = useSettings();
 const preferrersReducedMotion = usePreferredReducedMotion();
