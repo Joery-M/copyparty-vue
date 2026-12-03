@@ -322,10 +322,7 @@ function gotoSiblingMedia(index: 0 | 1) {
         }"
     >
         <div class="container" ref="container">
-            <div
-                v-if="isLoadingDebounced"
-                class="loading-element size-full flex items-center justify-center"
-            >
+            <div v-if="isLoadingDebounced" class="size-full flex items-center justify-center">
                 <Loader2 v-if="!isError" class="animate-spin" :size="48" />
                 <p v-else class="error-message">{{ $t('viewer.error') }}</p>
             </div>

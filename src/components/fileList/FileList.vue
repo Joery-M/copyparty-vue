@@ -201,6 +201,7 @@ const nextPrevItems = computed<[AnyDirectoryEntry | null, AnyDirectoryEntry | nu
     const canViewMedia = (entry: FileClassification) =>
         entry === FileClassification.RasterImage ||
         entry === FileClassification.VectorImage ||
+        entry === FileClassification.Audio ||
         entry === FileClassification.Video;
 
     for (let i = 0; i < entries.length; i++) {

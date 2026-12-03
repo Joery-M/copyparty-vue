@@ -113,7 +113,8 @@
       "prev": "Previous",
       "next": "Next"
     },
-    "error": "There was an error showing this file,\nplease try downloading it and viewing it outside the browser"
+    "error": "There was an error showing this file,\nplease try downloading it and viewing it outside the browser",
+    "error_audio": "There was an error playing this file,\nplease try downloading it and viewing it outside the browser"
   },
   "actions": {
     "view": "View",
