@@ -37,10 +37,21 @@ export const usePreview = defineStore('preview', () => {
         }
     );
 
+    function gotoSiblingMedia(index: 0 | 1) {
+        const media = nextPrevItems.value[index];
+        if (!media) return;
+        router.push({
+            name: 'viewer',
+            params: { path: routeState.dir.concat('') },
+            hash: '#' + media.name,
+        });
+    }
+
     return {
         openedFile,
         forceEditorType,
         nextPrevItems,
+        gotoSiblingMedia,
         close() {
             // Go to the exact same route, just without a hash
             router.push({ ...router.currentRoute.value, hash: undefined });

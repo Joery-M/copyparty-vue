@@ -29,7 +29,6 @@ import {
     whenever,
 } from '@vueuse/core';
 import { computed, ref, useId, useTemplateRef, watchEffect } from 'vue';
-import { useRouter } from 'vue-router';
 
 import type { FileEntry } from '@/lib/interop';
 
@@ -42,7 +41,6 @@ import { FileClassification } from '@/lib/classifyExt';
 import { useShortcut } from '@/lib/keyboard.ts';
 import { refWithInit } from '@/lib/utils.ts';
 import { usePreview } from '@/stores/usePreview.ts';
-import { useRouteState } from '@/stores/useRouteState.ts';
 import { useSettings } from '@/stores/useSettings';
 
 import DialogFooter from '../ui/dialog/DialogFooter.vue';
@@ -58,8 +56,6 @@ const mediaUrl = computed(() => getApiUrl(props.file.fullPath, ['raw']));
 const settings = useSettings();
 const preferrersReducedMotion = usePreferredReducedMotion();
 const previewStore = usePreview();
-const router = useRouter();
-const routeState = useRouteState();
 const wrapperId = useId();
 
 const backgroundClass = computed(() => {
@@ -291,23 +287,13 @@ useShortcut(
     }
 );
 
-useShortcut(['p'], () => gotoSiblingMedia(0));
-useShortcut(['n'], () => gotoSiblingMedia(1));
+useShortcut(['p'], () => previewStore.gotoSiblingMedia(0));
+useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
 
 function isVideo(elem: any): elem is HTMLVideoElement {
     return (
         props.file.classification === FileClassification.Video && elem instanceof HTMLVideoElement
     );
-}
-
-function gotoSiblingMedia(index: 0 | 1) {
-    const media = previewStore.nextPrevItems[index];
-    if (!media) return;
-    router.push({
-        name: 'viewer',
-        params: { path: routeState.dir.concat('') },
-        hash: '#' + media.name,
-    });
 }
 </script>
 
@@ -395,7 +381,7 @@ function gotoSiblingMedia(index: 0 | 1) {
                         size="icon-lg"
                         :disabled="!previewStore.nextPrevItems[0]"
                         shortcut="p"
-                        @click="gotoSiblingMedia(0)"
+                        @click="previewStore.gotoSiblingMedia(0)"
                     >
                         <ChevronLeft />
                     </Button>
@@ -557,7 +543,7 @@ function gotoSiblingMedia(index: 0 | 1) {
                         size="icon-lg"
                         :disabled="!previewStore.nextPrevItems[1]"
                         shortcut="n"
-                        @click="gotoSiblingMedia(1)"
+                        @click="previewStore.gotoSiblingMedia(1)"
                     >
                         <ChevronRight />
                     </Button>

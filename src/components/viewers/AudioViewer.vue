@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { ComputedRef, ShallowRef } from 'vue';
 
-import { Loader2, Music4 } from '@lucide/vue';
+import { ChevronLeft, ChevronRight, Loader2, Music4 } from '@lucide/vue';
 import { useQueryCache } from '@pinia/colada';
 import {
     computedAsync,
@@ -19,18 +19,25 @@ import {
     ref,
     shallowRef,
     useId,
+    watch,
     watchEffect,
 } from 'vue';
 
 import type { AnyDirectoryEntry, FileEntry } from '@/lib/interop';
 
+import Tooltip from '@/components/Tooltip.vue';
+import { Button } from '@/components/ui/button';
+import { ButtonGroup } from '@/components/ui/button-group';
+import { DialogFooter } from '@/components/ui/dialog';
 import AudioControls from '@/components/viewers/AudioControls.vue';
 import { API, getApiUrl, useLoadingState } from '@/lib/api';
+import { usePreview } from '@/stores/usePreview';
 import { useSettings } from '@/stores/useSettings';
 
 const props = defineProps<{ file: FileEntry }>();
 
 const queryCache = useQueryCache();
+const previewStore = usePreview();
 const settings = useSettings();
 
 const wrapperId = useId();
@@ -148,6 +155,7 @@ const imageUrls = computed(() => ({
     jpeg: getApiUrl(props.file.fullPath, { th: 'jf3', no_fallback: '' }),
 }));
 const hasArtLoaded = ref(false);
+watch(imageUrls, () => (hasArtLoaded.value = false));
 
 const originalEntry = computedAsync(() =>
     queryCache
@@ -258,59 +266,113 @@ const titleId = useId();
 
 <template>
     <div class="wrapper" :id="wrapperId">
-        <section>
-            <div
-                v-if="isLoadingDebounced || !!player.error.value"
-                class="size-full flex items-center justify-center"
-            >
-                <Loader2 v-if="!player.error.value" class="animate-spin" :size="48" />
-                <p v-else class="error-message">{{ $t('viewer.error_audio') }}</p>
-            </div>
-            <div v-else class="card">
-                <div class="albumArt">
-                    <picture :aria-hidden="!hasArtLoaded">
-                        <source :srcset="imageUrls.webp" type="image/webp" />
-                        <source :srcset="imageUrls.jxl" type="image/jxl" />
-                        <img
-                            :src="imageUrls.jpeg"
-                            :aria-labelledby="titleId"
-                            :class="{ loading: !hasArtLoaded }"
-                            loading="lazy"
-                            fetchpriority="low"
-                            @load="hasArtLoaded = true"
-                        />
-                    </picture>
-                    <div
-                        class="fallback"
-                        role="image"
-                        :aria-labelledby="titleId"
-                        :style="{
-                            opacity: hasArtLoaded ? 0 : 1,
-                        }"
-                        :aria-hidden="hasArtLoaded"
+        <DialogFooter class="flex-row sm:flex-row flex-wrap sm:justify-center max-w-full">
+            <ButtonGroup>
+                <Tooltip :content="$t('viewer.media.prev') + ' (P)'">
+                    <Button
+                        variant="accent"
+                        size="icon-lg"
+                        :disabled="!previewStore.nextPrevItems[0]"
+                        shortcut="p"
+                        @click="previewStore.gotoSiblingMedia(0)"
                     >
-                        <Music4 size="96" />
+                        <ChevronLeft />
+                    </Button>
+                </Tooltip>
+            </ButtonGroup>
+            <ButtonGroup>
+                <!-- <Tooltip
+                    :content="
+                        fullscreenElement.isFullscreen.value
+                            ? $t('viewer.media.fullscreen_exit')
+                            : $t('viewer.media.fullscreen_enter')
+                    "
+                >
+                    <Button
+                        @click="fullscreenElement.toggle()"
+                        variant="accent"
+                        size="icon-lg"
+                        :aria-label="
+                            fullscreenElement.isFullscreen.value
+                                ? $t('viewer.media.fullscreen_exit')
+                                : $t('viewer.media.fullscreen_enter')
+                        "
+                    >
+                        <Minimize v-if="fullscreenElement.isFullscreen.value" />
+                        <Maximize v-else />
+                    </Button>
+                </Tooltip> -->
+            </ButtonGroup>
+            <ButtonGroup>
+                <Tooltip :content="$t('viewer.media.next') + ' (N)'">
+                    <Button
+                        variant="accent"
+                        size="icon-lg"
+                        :disabled="!previewStore.nextPrevItems[1]"
+                        shortcut="n"
+                        @click="previewStore.gotoSiblingMedia(1)"
+                    >
+                        <ChevronRight />
+                    </Button>
+                </Tooltip>
+            </ButtonGroup>
+        </DialogFooter>
+
+        <div
+            v-if="isLoadingDebounced || !!player.error.value"
+            class="size-full flex items-center justify-center"
+        >
+            <Loader2 v-if="!player.error.value" class="animate-spin" :size="48" />
+            <p v-else class="error-message">{{ $t('viewer.error_audio') }}</p>
+        </div>
+        <template v-else>
+            <section>
+                <div class="card">
+                    <div class="albumArt">
+                        <picture :aria-hidden="!hasArtLoaded">
+                            <source :srcset="imageUrls.webp" type="image/webp" />
+                            <source :srcset="imageUrls.jxl" type="image/jxl" />
+                            <img
+                                :src="imageUrls.jpeg"
+                                :aria-labelledby="titleId"
+                                :class="{ loading: !hasArtLoaded }"
+                                loading="lazy"
+                                fetchpriority="low"
+                                @load="hasArtLoaded = true"
+                            />
+                        </picture>
+                        <div
+                            class="fallback"
+                            role="image"
+                            :aria-labelledby="titleId"
+                            :style="{
+                                opacity: hasArtLoaded ? 0 : 1,
+                            }"
+                            :aria-hidden="hasArtLoaded"
+                        >
+                            <Music4 size="96" />
+                        </div>
+                    </div>
+                    <div class="info">
+                        <h1 class="title" :id="titleId">
+                            {{ tags.get('title') || file.name }}
+                        </h1>
+                        <h2 class="subtitle" v-if="meta.circle || meta.artist || meta.album">
+                            <span v-if="meta.circle">{{ meta.circle }}</span>
+                            <span class="sep" v-if="meta.circle && meta.artist"> // </span>
+                            <span v-if="meta.artist">{{ meta.artist }}</span>
+                            <span class="sep" v-if="(meta.artist || meta.circle) && meta.album">
+                                -
+                            </span>
+                            <span v-if="meta.album">{{ meta.album }}</span>
+                        </h2>
                     </div>
                 </div>
-                <div class="info">
-                    <h1 class="title" :id="titleId">
-                        {{ tags.get('title') || file.name }}
-                    </h1>
-                    <h2 class="subtitle" v-if="meta.circle || meta.artist || meta.album">
-                        <span v-if="meta.circle">{{ meta.circle }}</span>
-                        <span class="sep" v-if="meta.circle && meta.artist"> // </span>
-                        <span v-if="meta.artist">{{ meta.artist }}</span>
-                        <span class="sep" v-if="(meta.artist || meta.circle) && meta.album">
-                            -
-                        </span>
-                        <span v-if="meta.album">{{ meta.album }}</span>
-                    </h2>
-                </div>
+            </section>
+            <div class="controls">
+                <AudioControls :file="file ?? originalEntry" :player :wrapperId />
             </div>
-        </section>
-        <div class="controls" v-if="!isLoadingDebounced && !player.error.value">
-            <AudioControls :file="file ?? originalEntry" :player :wrapperId />
-        </div>
+        </template>
     </div>
 </template>
 
@@ -319,7 +381,11 @@ const titleId = useId();
 
 .wrapper {
     @apply grid size-full pointer-events-none gap-5;
-    grid-template-rows: 1fr min-content;
+    grid-template-rows: min-content 1fr min-content;
+
+    [data-slot='dialog-footer'] {
+        @apply *:pointer-events-auto;
+    }
     section {
         @apply flex-1 grid place-items-center min-h-0;
         .card {

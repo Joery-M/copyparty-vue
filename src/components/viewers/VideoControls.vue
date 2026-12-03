@@ -5,7 +5,6 @@ import { Pause, Play, Volume, Volume1, Volume2, VolumeOff } from '@lucide/vue';
 import { useQueryCache } from '@pinia/colada';
 import { computedAsync, useEventListener, watchThrottled, whenever } from '@vueuse/core';
 import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue';
-import { useRouter } from 'vue-router';
 
 import type { AnyDirectoryEntry, FileEntry } from '@/lib/interop';
 
@@ -14,7 +13,6 @@ import { formatTimeNoMs } from '@/lib/format';
 import { useShortcut } from '@/lib/keyboard';
 import { computedWithExternalSetter } from '@/lib/utils';
 import { usePreview } from '@/stores/usePreview';
-import { useRouteState } from '@/stores/useRouteState';
 import { useSettings } from '@/stores/useSettings';
 
 import { Button } from '@shadcn/button';
@@ -32,8 +30,6 @@ const props = defineProps<{
 const queryCache = useQueryCache();
 const settings = useSettings();
 const previewStore = usePreview();
-const routeState = useRouteState();
-const router = useRouter();
 
 const duration = ref(0);
 const isDragging = ref(false);
@@ -140,16 +136,6 @@ const originalEntry = computedAsync(() =>
         )
 );
 
-function gotoSiblingMedia(index: 0 | 1) {
-    const media = previewStore.nextPrevItems[index];
-    if (!media) return;
-    router.push({
-        name: 'viewer',
-        params: { path: routeState.dir.concat('') },
-        hash: '#' + media.name,
-    });
-}
-
 onMounted(async () => {
     if (!('mediaSession' in navigator)) return;
     isMounted.value = true;
@@ -186,12 +172,12 @@ onMounted(async () => {
         navigator.mediaSession.setActionHandler(
             'previoustrack',
             previewStore.nextPrevItems[0]
-                ? () => (time.value < 10 ? gotoSiblingMedia(0) : (time.value = 0))
+                ? () => (time.value < 10 ? previewStore.gotoSiblingMedia(0) : (time.value = 0))
                 : null
         );
         navigator.mediaSession.setActionHandler(
             'nexttrack',
-            previewStore.nextPrevItems[1] ? () => gotoSiblingMedia(1) : null
+            previewStore.nextPrevItems[1] ? () => previewStore.gotoSiblingMedia(1) : null
         );
     });
 
