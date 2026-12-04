@@ -8,7 +8,11 @@ import type {
 
 import { isEqual } from '@ver0/deep-equal';
 import { useMemoize } from '@vueuse/core';
-import { computed, ref, shallowRef, toValue } from 'vue';
+import { computed, ref, shallowRef, toRef, toValue } from 'vue';
+
+import type { FileEntry } from '@/lib/interop';
+
+import { getApiUrl } from '@/lib/api';
 
 export function arrayStartsWith(whole: any[], part: any[]) {
     return part.length === 0 || !part.some((v, i) => whole[i] !== v);
@@ -153,3 +157,13 @@ export function deselectAll() {
     const selection = window.getSelection() ?? document.getSelection();
     selection?.setPosition(selection.anchorNode, selection.anchorOffset);
 }
+
+export const useThumbnails = (file: MaybeRefOrGetter<FileEntry | string[]>, big = false) => {
+    const p = toRef(file);
+    const path = computed(() => (Array.isArray(p.value) ? p.value : p.value.fullPath));
+    return computed(() => ({
+        webp: getApiUrl(path.value, { th: 'w' + (big ? 'f3' : ''), no_fallback: '', cache: '' }),
+        jxl: getApiUrl(path.value, { th: 'x' + (big ? 'f3' : ''), no_fallback: '', cache: '' }),
+        jpeg: getApiUrl(path.value, { th: 'j' + (big ? 'f3' : ''), no_fallback: '', cache: '' }),
+    }));
+};

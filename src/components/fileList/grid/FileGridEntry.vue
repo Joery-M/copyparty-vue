@@ -13,7 +13,7 @@ import { useFileTable } from '@/components/fileList/file-list';
 import { getApiUrl } from '@/lib/api';
 import { canView, FileClassification } from '@/lib/classifyExt';
 import { Directory } from '@/lib/interop';
-import { deselectAll, HSVtoRGB, seededRandom } from '@/lib/utils';
+import { deselectAll, HSVtoRGB, seededRandom, useThumbnails } from '@/lib/utils';
 import { useFileSelection } from '@/stores/useFileSelection';
 
 const router = useRouter();
@@ -29,11 +29,7 @@ const { table } = useFileTable();
 const originalEntry = computed(() => props.entry.original);
 const isSelected = computed(() => fileSelection.selectedFiles.has(toRaw(originalEntry.value)));
 
-const imageUrls = computed(() => ({
-    webp: getApiUrl(originalEntry.value.fullPath, { th: 'w', no_fallback: '', cache: '' }),
-    jxl: getApiUrl(originalEntry.value.fullPath, { th: 'x', no_fallback: '', cache: '' }),
-    jpeg: getApiUrl(originalEntry.value.fullPath, { th: 'j', no_fallback: '', cache: '' }),
-}));
+const imageUrls = useThumbnails(() => originalEntry.value.fullPath);
 
 const ext = computed(() => extname(originalEntry.value.name));
 const color = computedAsync(() => seededRandom(ext.value), 0);

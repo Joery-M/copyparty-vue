@@ -1,7 +1,7 @@
 {
   "extends": ["@vue/tsconfig/tsconfig.dom.json", "./tsconfig.json"],
   "compilerOptions": {
-    "types": ["vite/client", "node"],
+    "types": ["vite/client"],
 
     /* Linting */
     "noUnusedLocals": true,

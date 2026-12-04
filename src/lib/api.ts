@@ -1,11 +1,11 @@
 import type { _JSONPrimitive } from '@pinia/colada';
 import type { QueryObject } from 'ufo';
-import type { MaybeRefOrGetter } from 'vue';
+import type { MaybeRefOrGetter, Raw } from 'vue';
 
 import { defineQueryOptions } from '@pinia/colada';
 import { useTimeoutFn, watchImmediate } from '@vueuse/core';
 import { parseURL, resolveURL, stringifyParsedURL, withQuery } from 'ufo';
-import { readonly, ref, toRef } from 'vue';
+import { markRaw, readonly, ref, toRef } from 'vue';
 
 import type { AnyDirectoryEntry } from './interop';
 
@@ -148,7 +148,7 @@ export namespace API {
         | 'admin';
 
     export interface ListDirectoryParsedResponse {
-        entries: AnyDirectoryEntry[];
+        entries: Raw<AnyDirectoryEntry>[];
         perms: Permissions[];
         readmes: string[];
         tags: string[];
@@ -170,8 +170,8 @@ export namespace API {
             .then((r) => jsonResponse<ListDirectoryResponse>(r))
             .then((res) => ({
                 entries: [
-                    res.dirs.map((entry) => new DirectoryEntry(path, entry)),
-                    res.files.map((entry) => new FileEntry(path, entry)),
+                    res.dirs.map((entry) => markRaw(new DirectoryEntry(path, entry))),
+                    res.files.map((entry) => markRaw(new FileEntry(path, entry))),
                 ].flat() as AnyDirectoryEntry[],
                 perms: res.perms as Permissions[],
                 du: res.du,
