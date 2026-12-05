@@ -17,6 +17,8 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
         <Tooltip :content="$t('viewer.media.zoom.in') + ' (+)'">
             <Button
                 @click="zoomable.zoom(zoomable.zoomInFactor)"
+                @keydown.space.prevent
+                @keydown.enter.prevent
                 variant="accent"
                 size="icon-lg"
                 shortcut="+"
@@ -32,6 +34,8 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                     zoomable.clickedZoom();
                     zoomable.zoomedMediaSize = zoomable.mediaSize;
                 "
+                @keydown.space.prevent
+                @keydown.enter.prevent
                 variant="accent"
                 size="lg"
                 class="text-base"
@@ -49,6 +53,8 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
         <Tooltip :content="$t('viewer.media.zoom.fit') + ' (0)'">
             <Button
                 @click="zoomable.resetZoom()"
+                @keydown.space.prevent
+                @keydown.enter.prevent
                 variant="accent"
                 size="icon-lg"
                 shortcut="0"
@@ -64,6 +70,8 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                     zoomable.clickedZoom();
                     zoomable.zoom(zoomable.zoomOutFactor);
                 "
+                @keydown.space.prevent
+                @keydown.enter.prevent
                 :disabled="zoomable.smallestMediaAxis < 5 || disabled"
                 variant="accent"
                 size="icon-lg"
@@ -81,6 +89,8 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                     zoomable.clickedRotation();
                     zoomable.rotation--;
                 "
+                @keydown.space.prevent
+                @keydown.enter.prevent
                 variant="accent"
                 size="icon-lg"
                 shortcut="Shift+R"
@@ -96,6 +106,8 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                     zoomable.clickedRotation();
                     zoomable.rotation++;
                 "
+                @keydown.space.prevent
+                @keydown.enter.prevent
                 variant="accent"
                 size="icon-lg"
                 :aria-label="$t('viewer.media.rotate_cw')"

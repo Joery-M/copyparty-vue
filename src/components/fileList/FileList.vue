@@ -189,14 +189,14 @@ watch(
 );
 
 const previewStore = usePreview();
-const nextPrevItems = computed<[AnyDirectoryEntry | null, AnyDirectoryEntry | null]>(() => {
+const nextPrevItems = computed<[FileEntry | null, FileEntry | null]>(() => {
     const file = previewStore.openedFile;
     if (!file) return [null, null];
     const entries = table.getPrePaginatedRowModel().rows.map((e) => e.original);
     const entryIndex = entries.findIndex((e) => isEqual(e.fullPath, file.fullPath));
     if (entryIndex < 0) return [null, null];
-    let prevViewable: AnyDirectoryEntry | null = null;
-    let nextViewable: AnyDirectoryEntry | null = null;
+    let prevViewable: FileEntry | null = null;
+    let nextViewable: FileEntry | null = null;
 
     const canViewMedia = (entry: FileClassification) =>
         entry === FileClassification.RasterImage ||
@@ -206,7 +206,7 @@ const nextPrevItems = computed<[AnyDirectoryEntry | null, AnyDirectoryEntry | nu
 
     for (let i = 0; i < entries.length; i++) {
         const entry = entries[i];
-        if (canViewMedia(entry.classification)) {
+        if (entry instanceof FileEntry && canViewMedia(entry.classification)) {
             if (i < entryIndex) {
                 prevViewable = entry;
             } else if (i > entryIndex && nextViewable == null) {

@@ -23,6 +23,7 @@ const DEFAULT_SETTINGS = {
         audio: {
             volume: 1,
             muted: false,
+            autoPlayNext: false,
         },
     },
     fileView: {

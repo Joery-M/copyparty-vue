@@ -1,3 +1,5 @@
+import type { PiniaColadaPlugin } from '@pinia/colada';
+
 import messages from '@intlify/unplugin-vue-i18n/messages';
 import { PiniaColada } from '@pinia/colada';
 import { createPinia } from 'pinia';
@@ -18,10 +20,19 @@ const i18n = createI18n({
     messages,
 });
 
+const unloadHowlPlugin: PiniaColadaPlugin = (ctx) => {
+    ctx.queryCache.$onAction(({ name, args }) => {
+        if (name === 'remove') {
+            const howl = args[0].state.value.data;
+            if (howl instanceof Howl) howl.unload();
+        }
+    });
+};
+
 createApp(App)
     .use(i18n)
     .use(pinia)
-    .use(PiniaColada)
+    .use(PiniaColada, { plugins: [unloadHowlPlugin] })
     .use(DataLoaderPlugin, { router })
     .use(router)
     .directive('context-menu', vContextMenu)

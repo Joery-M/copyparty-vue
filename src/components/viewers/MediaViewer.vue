@@ -18,6 +18,7 @@ import type { FileEntry } from '@/lib/interop';
 import ImagePixelated from '@/assets/image-pixelated.svg?raw';
 import ImageSmooth from '@/assets/image-smooth.svg?raw';
 import Tooltip from '@/components/Tooltip.vue';
+import AudioButton from '@/components/viewers/AudioButton.vue';
 import AudioViewer from '@/components/viewers/AudioViewer.vue';
 import ImageViewer from '@/components/viewers/ImageViewer.vue';
 import MediaControls from '@/components/viewers/MediaControls.vue';
@@ -161,6 +162,8 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         :disabled="!previewStore.nextPrevItems[0]"
                         shortcut="p"
                         @click="previewStore.gotoSiblingMedia(0)"
+                        @keydown.space.prevent
+                        @keydown.enter.prevent
                     >
                         <ChevronLeft />
                     </Button>
@@ -180,6 +183,8 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         ref="backgroundTypeButton"
                         size="icon-lg"
                         :aria-label="$t('viewer.media.background')"
+                        @keydown.space.prevent
+                        @keydown.enter.prevent
                     >
                         <PaintBucket />
                     </Button>
@@ -196,6 +201,8 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         variant="accent"
                         size="icon-lg"
                         :aria-label="$t('viewer.media.smoothing')"
+                        @keydown.space.prevent
+                        @keydown.enter.prevent
                     >
                         <div
                             v-html="settings.preview.pixelated ? ImagePixelated : ImageSmooth"
@@ -211,6 +218,8 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                 >
                     <Button
                         @click="fullscreenElement.toggle()"
+                        @keydown.space.prevent
+                        @keydown.enter.prevent
                         variant="accent"
                         size="icon-lg"
                         :aria-label="
@@ -225,6 +234,10 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                 </Tooltip>
             </ButtonGroup>
             <ZoomControls v-if="zoomable" :zoomable :disabled="isLoading || isError" />
+            <AudioButton
+                v-if="file.classification === FileClassification.Audio"
+                :disabled="isLoading || isError"
+            />
             <ButtonGroup>
                 <Tooltip :content="$t('viewer.media.next') + ' (N)'">
                     <Button
@@ -233,6 +246,8 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         :disabled="!previewStore.nextPrevItems[1]"
                         shortcut="n"
                         @click="previewStore.gotoSiblingMedia(1)"
+                        @keydown.space.prevent
+                        @keydown.enter.prevent
                     >
                         <ChevronRight />
                     </Button>

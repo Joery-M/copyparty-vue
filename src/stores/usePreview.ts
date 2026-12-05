@@ -5,7 +5,6 @@ import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import type { FileClassification } from '@/lib/classifyExt';
-import type { AnyDirectoryEntry } from '@/lib/interop';
 
 import { FileEntry } from '@/lib/interop';
 import { useRouteState } from '@/stores/useRouteState';
@@ -13,10 +12,7 @@ import { useRouteState } from '@/stores/useRouteState';
 export const usePreview = defineStore('preview', () => {
     const routeState = useRouteState();
     const router = useRouter();
-    const nextPrevItems = shallowRef([null, null] as [
-        AnyDirectoryEntry | null,
-        AnyDirectoryEntry | null,
-    ]);
+    const nextPrevItems = shallowRef([null, null] as [FileEntry | null, FileEntry | null]);
     const openedFile = computed(() => {
         if (routeState.file) {
             return new FileEntry(routeState.dir, {

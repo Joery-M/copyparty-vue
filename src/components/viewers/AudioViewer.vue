@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import type { ComputedRef, ShallowRef } from 'vue';
 
-import { useEventListener, useTimeoutFn, watchImmediate } from '@vueuse/core';
+import { defineQueryOptions, useQuery, useQueryCache } from '@pinia/colada';
+import { useEventListener, useTimeoutFn, watchImmediate, whenever } from '@vueuse/core';
 import { Howl } from 'howler';
-import { computed, onBeforeUnmount, readonly, ref, shallowReadonly, shallowRef, useId } from 'vue';
+import { computed, readonly, ref, shallowReadonly, shallowRef, useId } from 'vue';
 
 import type { FileEntry } from '@/lib/interop';
 
@@ -16,22 +17,14 @@ import {
 import { getApiUrl } from '@/lib/api';
 import { useShortcut } from '@/lib/keyboard';
 import { computedWithExternalSetter } from '@/lib/utils';
+import { usePreview } from '@/stores/usePreview';
 import { useSettings } from '@/stores/useSettings';
 
 const props = defineProps<{ file: FileEntry; isFullscreen?: boolean }>();
 
+const previewStore = usePreview();
 const settings = useSettings();
 const titleId = useId();
-
-const mediaUrls = computed(() => ({
-    src: [
-        getApiUrl(props.file.fullPath, ['raw', 'cache']),
-        getApiUrl(props.file.fullPath, { th: 'opus', cache: '' }),
-        getApiUrl(props.file.fullPath, { th: 'mp3', cache: '' }),
-        getApiUrl(props.file.fullPath, { th: 'wav', cache: '' }),
-    ],
-    format: [props.file.extension?.replace(/^\./, '') ?? '', 'opus', 'mp3', 'wav'],
-}));
 
 export interface Player {
     howl: Howl;
@@ -54,30 +47,50 @@ export interface Player {
 const state = shallowRef<'unloaded' | 'loading' | 'loaded'>('unloaded');
 const error = shallowRef<any>(undefined);
 const playing = computedWithExternalSetter(false, (v) =>
-    v ? !howl.value.playing() && howl.value.play() : howl.value.playing() && howl.value.pause()
+    v ? !howl.value?.playing() && howl.value?.play() : howl.value?.playing() && howl.value?.pause()
 );
 const volume = computedWithExternalSetter(settings.preview.audio.volume, (v) =>
-    howl.value.volume(v)
+    howl.value?.volume(v)
 );
-const muted = computedWithExternalSetter(settings.preview.audio.muted, (v) => howl.value.mute(v));
+const muted = computedWithExternalSetter(settings.preview.audio.muted, (v) => howl.value?.mute(v));
 const duration = shallowRef(0);
-const time = computedWithExternalSetter(0, (v) => (howl.value.seek(v), time.setInternal(v)));
+const time = computedWithExternalSetter(0, (v) => (howl.value?.seek(v), time.setInternal(v)));
 const node = shallowRef<HTMLAudioElement | null>(null);
 
-const howl = computed<Howl>((h) => {
-    h?.unload();
-    return new Howl({
-        ...mediaUrls.value,
-        html5: true,
-        preload: 'metadata',
-        autoplay: true,
-    });
-});
-onBeforeUnmount(() => howl.value.unload());
+const useHowl = defineQueryOptions((file: FileEntry) => ({
+    key: ['howl', ...file.fullPath],
+    query: async () =>
+        new Howl({
+            src: [
+                getApiUrl(file.fullPath, ['raw', 'cache']),
+                getApiUrl(file.fullPath, { th: 'opus', cache: '' }),
+                getApiUrl(file.fullPath, { th: 'mp3', cache: '' }),
+                getApiUrl(file.fullPath, { th: 'wav', cache: '' }),
+            ],
+            format: [file.extension?.replace(/^\./, '') ?? '', 'opus', 'mp3', 'wav'],
+            html5: true,
+            preload: true,
+        }),
+    gcTime: 30_000,
+    refetchOnMount: false,
+    refetchOnReconnect: false,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+}));
+
+const howl$ = useQuery(() => useHowl(props.file));
+const howl = computed(() => howl$.data.value);
 
 watchImmediate(howl, (howl, _, onCleanup) => {
+    if (!howl) return;
     howl.volume(volume.value);
     howl.mute(muted.value);
+
+    // Square these away before any festivities
+    playing.setInternal(false);
+    time.setInternal(0);
+    duration.value = 0;
+    state.value = howl.state();
 
     let updateLoop: number | null;
     const updateTime = () => {
@@ -93,6 +106,11 @@ watchImmediate(howl, (howl, _, onCleanup) => {
     }, 10_000);
     onCleanup(() => loadTimeout.stop());
 
+    const loaded = () => {
+        duration.value = howl.duration();
+        state.value = howl.state();
+        howl.play();
+    };
     howl.on('play', () => (playing.setInternal(true), updateTime()));
     howl.on('pause', () => (playing.setInternal(false), updateTime()));
     howl.on('stop', () => (playing.setInternal(false), updateTime()));
@@ -101,14 +119,28 @@ watchImmediate(howl, (howl, _, onCleanup) => {
         playing.setInternal(false);
         if (updateLoop) cancelAnimationFrame(updateLoop);
         time.setInternal(duration.value);
+
+        if (settings.preview.audio.autoPlayNext) {
+            previewStore.gotoSiblingMedia(1);
+        }
     });
     howl.on('volume', () => (settings.preview.audio.volume = volume.setInternal(howl.volume())));
     howl.on('mute', () => (settings.preview.audio.muted = muted.setInternal(howl.mute())));
-    howl.on('load', () => (duration.value = howl.duration()));
-    howl.on('load', () => (state.value = howl.state()));
     howl.on('loaderror', () => (state.value = howl.state()));
     howl.on('loaderror', (_, err) => ((error.value = err), howl.unload()));
     howl.on('playerror', (_, err) => ((error.value = err), howl.unload()));
+    onCleanup(() => howl.off());
+
+    if (state.value == 'loaded') {
+        loaded();
+    } else {
+        if (state.value == 'unloaded') howl.load();
+        howl.once('load', loaded);
+    }
+    onCleanup(() => {
+        howl.stop();
+        howl.off();
+    });
 
     node.value = (howl as any)._sounds[0]?._node;
 });
@@ -157,6 +189,19 @@ useShortcut('ArrowLeft', () => (time.value -= 5));
 useShortcut('ArrowRight', () => (time.value += 5));
 useShortcut('j', () => (time.value -= 10));
 useShortcut('l', () => (time.value += 10));
+
+const queryCache = useQueryCache();
+// This preloads the next track when there are less than 10 seconds left
+whenever(
+    () => settings.preview.audio.autoPlayNext && playing.value && duration.value - time.value < 10,
+    async () => {
+        const nextItem = previewStore.nextPrevItems[1];
+        if (!nextItem) return;
+        const nextHowl = useHowl(nextItem);
+        const howl = await queryCache.refresh(queryCache.ensure(nextHowl));
+        howl.data?.load();
+    }
+);
 </script>
 
 <template>
