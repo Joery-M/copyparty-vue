@@ -40,6 +40,7 @@ export const usePreview = defineStore('preview', () => {
             name: 'viewer',
             params: { path: routeState.dir.concat('') },
             hash: '#' + media.name,
+            replace: true,
         });
     }
 

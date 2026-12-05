@@ -25,6 +25,16 @@ const unloadHowlPlugin: PiniaColadaPlugin = (ctx) => {
         if (name === 'remove') {
             const howl = args[0].state.value.data;
             if (howl instanceof Howl) howl.unload();
+        } else if (name === 'create' && args[0][0] === 'howl') {
+            const howlEntries = ctx.queryCache
+                .getEntries({ key: ['howl'] })
+                .filter((h) => !h.active);
+            if (howlEntries.length > 5) {
+                howlEntries.sort((a, b) => a.when - b.when);
+                for (const howl of howlEntries.slice(0, 5)) {
+                    ctx.queryCache.remove(howl);
+                }
+            }
         }
     });
 };

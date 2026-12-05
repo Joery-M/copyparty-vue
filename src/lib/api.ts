@@ -1,6 +1,6 @@
 import type { _JSONPrimitive } from '@pinia/colada';
 import type { QueryObject } from 'ufo';
-import type { MaybeRefOrGetter, Raw } from 'vue';
+import type { MaybeRefOrGetter, Raw, Ref } from 'vue';
 
 import { defineQueryOptions } from '@pinia/colada';
 import { useTimeoutFn, watchImmediate } from '@vueuse/core';
@@ -328,7 +328,10 @@ export namespace API {
 /**
  * Turn a boolean ref into a ref that turns true after a delay, but turns false immediately
  */
-export function useLoadingState(loading: MaybeRefOrGetter<boolean>, time = 200) {
+export function useLoadingState(
+    loading: MaybeRefOrGetter<boolean>,
+    time = 200
+): Readonly<Ref<boolean>> & { restart: () => void } {
     const state = toRef(loading);
     const output = ref(false);
     const timer = useTimeoutFn(() => (output.value = true), time, {
@@ -342,5 +345,12 @@ export function useLoadingState(loading: MaybeRefOrGetter<boolean>, time = 200) 
             output.value = false;
         }
     });
-    return readonly(output);
+    return {
+        ...readonly(output),
+        restart: () => {
+            timer.stop();
+            output.value = false;
+            if (state.value) timer.start();
+        },
+    };
 }

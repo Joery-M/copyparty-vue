@@ -11,7 +11,7 @@ import {
     useKeyModifier,
     whenever,
 } from '@vueuse/core';
-import { computed, ref, useId, useTemplateRef } from 'vue';
+import { computed, ref, useId, useTemplateRef, watch } from 'vue';
 
 import type { FileEntry } from '@/lib/interop';
 
@@ -71,6 +71,12 @@ const isLoading = computed(() => !mediaInterface.value || !!mediaInterface.value
 const isError = computed(() => !!mediaInterface.value?.error.value);
 const isLoadingDebounced = useLoadingState(isLoading);
 const isHoldingShift = useKeyModifier('Shift');
+
+// Restart the loading timer
+watch(
+    () => props.file,
+    () => isLoadingDebounced.restart()
+);
 
 const controlsElem = useTemplateRef('controls');
 const controlsBounds = useElementBounding(controlsElem);
@@ -266,12 +272,11 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
             </SelectContent>
         </Select>
 
-        <div
-            v-if="isLoadingDebounced || isError"
-            class="size-full flex items-center justify-center"
-        >
-            <Loader2 v-if="!isError" class="animate-spin" :size="48" />
-            <p v-else class="error-message">{{ $t('viewer.error') }}</p>
+        <div v-if="isLoadingDebounced" class="size-full flex items-center justify-center">
+            <Loader2 class="animate-spin" :size="48" />
+        </div>
+        <div v-if="isError" class="size-full flex items-center justify-center">
+            <p class="error-message">{{ $t('viewer.error') }}</p>
         </div>
         <template
             v-else-if="
@@ -285,12 +290,12 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
             <ZoomableComponent
                 v-slot="attrs"
                 :raw-media-size="mediaInterface?.size.value"
-                :is-loading="isLoading"
+                :is-loading="isLoadingDebounced"
                 ref="zoomable"
                 class="zoom-container"
             >
                 <div
-                    v-if="settings.preview.bgType === 'grid' && !isLoading"
+                    v-if="settings.preview.bgType === 'grid' && !isLoadingDebounced"
                     class="background-grid"
                     v-bind="fullscreenElement.isFullscreen.value ? { class: 'fullscreen' } : attrs"
                 />
@@ -300,7 +305,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         file.classification === FileClassification.RasterImage ||
                         file.classification === FileClassification.VectorImage
                     "
-                    v-show="!isLoading"
+                    v-show="!isLoadingDebounced"
                     v-bind="attrs"
                     :file
                     :style="{ cursor: isHoldingShift ? 'zoom-out' : 'zoom-in' }"
@@ -314,7 +319,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                 <VideoViewer
                     ref="media"
                     v-else-if="file.classification === FileClassification.Video"
-                    v-show="!isLoading"
+                    v-show="!isLoadingDebounced"
                     v-bind="attrs"
                     :file
                     :class="[backgroundClass, 'media']"
@@ -325,7 +330,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
         <AudioViewer
             ref="media"
             v-else-if="file.classification === FileClassification.Audio"
-            v-show="!isLoading"
+            v-show="!isLoadingDebounced"
             class="pointer-events-auto"
             :file
             :is-fullscreen="fullscreenElement.isFullscreen.value"
@@ -333,7 +338,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
         <MediaControls
             ref="mediaControls"
             v-if="
-                !isLoading &&
+                !isLoadingDebounced &&
                 mediaInterface &&
                 (file.classification === FileClassification.Video ||
                     file.classification === FileClassification.Audio)
