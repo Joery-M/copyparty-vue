@@ -61,33 +61,28 @@ const showFallback = computed(() => !loaded.value || errored.value);
 @reference "@/style.css";
 
 .albumArt {
-    @apply relative rounded-md overflow-hidden;
+    @apply relative rounded-md overflow-hidden bg-sidebar-accent;
 }
 
 .fallback {
-    @apply aspect-square size-full grid place-items-center bg-sidebar-accent pointer-events-none;
+    @apply aspect-square size-full grid place-items-center bg-sidebar-accent pointer-events-none rounded-md;
     > p {
         @apply text-center text-accent-foreground text-2xl font-mono select-none;
     }
 }
 
 img {
-    @apply min-w-full min-h-full w-full object-center object-contain max-h-full bg-sidebar-accent opacity-100 z-1 relative;
+    @apply max-h-full max-w-full h-full opacity-100 z-1 relative rounded-md m-auto;
     &.hide {
         @apply size-0 min-h-0 min-w-0 max-w-0 max-h-0 absolute;
     }
 }
 
 .albumArt.fullscreen {
-    img {
-        background: none;
-    }
+    background: none;
 
-    &:has(.fallback) {
-        @apply flex justify-center items-center;
-        .fallback {
-            @apply max-w-128 max-h-128 rounded-md;
-        }
+    .fallback {
+        @apply max-w-128 max-h-128;
     }
 }
 </style>

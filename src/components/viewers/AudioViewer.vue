@@ -16,7 +16,7 @@ import {
 } from '@/components/viewers/useMediaInterface';
 import { getApiUrl } from '@/lib/api';
 import { useShortcut } from '@/lib/keyboard';
-import { computedWithExternalSetter } from '@/lib/utils';
+import { computedWithExternalSetter, useThumbnails } from '@/lib/utils';
 import { usePreview } from '@/stores/usePreview';
 import { useSettings } from '@/stores/useSettings';
 
@@ -125,7 +125,10 @@ watchImmediate(howl, (howl, _, onCleanup) => {
         }
     });
     howl.on('volume', () => (settings.preview.audio.volume = volume.setInternal(howl.volume())));
-    howl.on('mute', () => (settings.preview.audio.muted = muted.setInternal(howl.mute())));
+    howl.on('mute', () => {
+        const res = howl.mute();
+        if (typeof res === 'boolean') settings.preview.audio.muted = muted.setInternal(res);
+    });
     howl.on('loaderror', () => (state.value = howl.state()));
     howl.on('loaderror', (_, err) => ((error.value = err), howl.unload()));
     howl.on('playerror', (_, err) => ((error.value = err), howl.unload()));
@@ -197,9 +200,31 @@ whenever(
     async () => {
         const nextItem = previewStore.nextPrevItems[1];
         if (!nextItem) return;
-        const nextHowl = useHowl(nextItem);
-        const howl = await queryCache.refresh(queryCache.ensure(nextHowl));
-        howl.data?.load();
+        try {
+            const nextHowl = useHowl(nextItem);
+            const howl = await queryCache.refresh(queryCache.ensure(nextHowl));
+            howl.data?.load();
+        } catch {}
+        // Also try to load the image
+        const imageUrls = useThumbnails(nextItem, true).value;
+        const picture = document.createElement('picture');
+        const createSrcset = (src: string, type: string) => {
+            const elem = document.createElement('source');
+            elem.srcset = src;
+            elem.type = type;
+            return elem;
+        };
+        const image = document.createElement('img');
+        image.src = imageUrls.jpeg;
+        picture.append(
+            createSrcset(imageUrls.webp, 'image/webp'),
+            createSrcset(imageUrls.jxl, 'image/jxl'),
+            image
+        );
+        document.head.appendChild(picture);
+        setTimeout(() => {
+            picture.remove();
+        }, 100);
     }
 );
 </script>
@@ -246,7 +271,7 @@ whenever(
     }
 
     &.fullscreen {
-        @apply w-full h-full p-10 gap-10;
+        @apply *:pointer-events-auto w-full h-full p-10 gap-10;
         grid-template-columns: 3fr 2fr;
 
         .info {
@@ -261,7 +286,7 @@ whenever(
     }
     &.mini {
         @apply *:pointer-events-auto min-h-0;
-        @apply rounded-xl focus-within:ring-1 focus-within:ring-ring/50 relative min-w-0 shrink-0 border bg-card text-card-foreground transition-colors gap-2 p-2 pt-4 px-4 text-sm w-full max-w-4xl max-h-full;
+        @apply rounded-xl focus-within:ring-1 focus-within:ring-ring/50 relative min-w-0 shrink-0 border bg-card text-card-foreground transition-colors gap-2 p-2 pt-4 px-4 text-sm w-full max-w-178 max-h-full;
         grid-template-rows: 1fr max-content;
         max-height: min(48rem, 100%);
     }

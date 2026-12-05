@@ -290,12 +290,12 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
             <ZoomableComponent
                 v-slot="attrs"
                 :raw-media-size="mediaInterface?.size.value"
-                :is-loading="isLoadingDebounced"
+                :is-loading="isLoading"
                 ref="zoomable"
                 class="zoom-container"
             >
                 <div
-                    v-if="settings.preview.bgType === 'grid' && !isLoadingDebounced"
+                    v-if="settings.preview.bgType === 'grid' && !isLoading"
                     class="background-grid"
                     v-bind="fullscreenElement.isFullscreen.value ? { class: 'fullscreen' } : attrs"
                 />
@@ -305,7 +305,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         file.classification === FileClassification.RasterImage ||
                         file.classification === FileClassification.VectorImage
                     "
-                    v-show="!isLoadingDebounced"
+                    v-show="!isLoading"
                     v-bind="attrs"
                     :file
                     :style="{ cursor: isHoldingShift ? 'zoom-out' : 'zoom-in' }"
@@ -319,7 +319,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                 <VideoViewer
                     ref="media"
                     v-else-if="file.classification === FileClassification.Video"
-                    v-show="!isLoadingDebounced"
+                    v-show="!isLoading"
                     v-bind="attrs"
                     :file
                     :class="[backgroundClass, 'media']"
@@ -414,7 +414,8 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
             @apply m-0 absolute left-0 top-0 w-lvw h-lvh;
         }
     }
-    &.hideCursor .media {
+    &.hideCursor .media,
+    &.hideCursor.isFullScreen .card-wrapper {
         cursor: none !important;
     }
 }

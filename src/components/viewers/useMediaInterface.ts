@@ -1,7 +1,7 @@
 import type { InjectionKey, MaybeRefOrGetter, ShallowRef } from 'vue';
 
 import { useQueryCache } from '@pinia/colada';
-import { computedAsync, watchThrottled } from '@vueuse/core';
+import { computedAsync, watchImmediate, watchThrottled } from '@vueuse/core';
 import {
     computed,
     inject,
@@ -18,6 +18,7 @@ import {
 import type { AnyDirectoryEntry, FileEntry } from '@/lib/interop';
 
 import { API, getApiUrl } from '@/lib/api';
+import { usePreview } from '@/stores/usePreview';
 
 export interface MediaControlsInterface {
     time: ShallowRef<number>;
@@ -94,6 +95,7 @@ export function useMediaSession(
         src: getApiUrl(file.value.fullPath, { th, cache: '' }),
         type,
     });
+    const previewStore = usePreview();
 
     const isMounted = shallowRef(false);
 
@@ -126,6 +128,26 @@ export function useMediaSession(
             (v) => v.seekTime != null && (controls.value.time.value = v.seekTime)
         );
 
+        const prevTrackFn = () => {
+            if (controls.value.time.value < 5) {
+                previewStore.gotoSiblingMedia(0);
+            } else {
+                controls.value.time.value = 0;
+            }
+        };
+        watchImmediate(
+            () => !!previewStore.nextPrevItems[0],
+            (v) => mediaSession.setActionHandler('previoustrack', v ? prevTrackFn : null)
+        );
+        watchImmediate(
+            () => !!previewStore.nextPrevItems[1],
+            (v) =>
+                mediaSession.setActionHandler(
+                    'nexttrack',
+                    v ? () => previewStore.gotoSiblingMedia(1) : null
+                )
+        );
+
         watchEffect(
             () => (mediaSession.playbackState = controls.value.playing.value ? 'playing' : 'paused')
         );
@@ -156,6 +178,8 @@ export function useMediaSession(
         navigator.mediaSession.setActionHandler('seekbackward', null);
         navigator.mediaSession.setActionHandler('seekforward', null);
         navigator.mediaSession.setActionHandler('seekto', null);
+        navigator.mediaSession.setActionHandler('previoustrack', null);
+        navigator.mediaSession.setActionHandler('nexttrack', null);
         navigator.mediaSession.setPositionState();
     });
 }
