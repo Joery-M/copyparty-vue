@@ -18,7 +18,7 @@ import { useShortcut } from '@/lib/keyboard';
 import { computedWithExternalSetter } from '@/lib/utils';
 import { useSettings } from '@/stores/useSettings';
 
-const props = defineProps<{ file: FileEntry }>();
+const props = defineProps<{ file: FileEntry; isFullscreen?: boolean }>();
 
 const settings = useSettings();
 const titleId = useId();
@@ -160,17 +160,19 @@ useShortcut('l', () => (time.value += 10));
 </script>
 
 <template>
-    <div class="card">
-        <AlbumArt :file />
-        <div class="info">
-            <h1 class="title" :id="titleId">{{ meta.title }}</h1>
-            <h2 class="subtitle" v-if="meta.circle || meta.artist || meta.album">
-                <span v-if="meta.circle">{{ meta.circle }}</span>
-                <span class="sep" v-if="meta.circle && meta.artist"> // </span>
-                <span v-if="meta.artist">{{ meta.artist }}</span>
-                <span class="sep" v-if="(meta.artist || meta.circle) && meta.album"> - </span>
-                <span v-if="meta.album">{{ meta.album }}</span>
-            </h2>
+    <div class="card-wrapper">
+        <div class="card" :class="{ fullscreen: isFullscreen, mini: !isFullscreen }">
+            <AlbumArt :fullscreen="isFullscreen" :file />
+            <div class="info">
+                <h1 class="title" :id="titleId">{{ meta.title }}</h1>
+                <h2 class="subtitle" v-if="meta.circle || meta.artist || meta.album">
+                    <span v-if="meta.circle">{{ meta.circle }}</span>
+                    <span class="sep" v-if="meta.circle && meta.artist"> // </span>
+                    <span v-if="meta.artist">{{ meta.artist }}</span>
+                    <span class="sep" v-if="(meta.artist || meta.circle) && meta.album"> - </span>
+                    <span v-if="meta.album">{{ meta.album }}</span>
+                </h2>
+            </div>
         </div>
     </div>
 </template>
@@ -178,12 +180,12 @@ useShortcut('l', () => (time.value += 10));
 <style scoped>
 @reference "@/style.css";
 
+.card-wrapper {
+    @apply min-h-0 flex flex-1 items-center justify-center pointer-events-none;
+}
+
 .card {
-    @apply *:pointer-events-auto min-h-0 place-self-center;
-    @apply rounded-xl focus-within:ring-1 focus-within:ring-ring/50 relative min-w-0 shrink-0 border bg-card text-card-foreground transition-colors gap-2 p-2 pt-4 px-4 text-sm w-full max-w-lg;
-    @apply grid;
-    grid-template-rows: 1fr max-content;
-    max-height: min(var(--container-lg, 32rem), 100%);
+    @apply grid place-self-center;
 
     .info {
         @apply mb-2;
@@ -197,18 +199,26 @@ useShortcut('l', () => (time.value += 10));
             }
         }
     }
-}
 
-.v-enter-active,
-.v-leave-active {
-    transition: opacity 0.5s ease;
-}
-.v-leave-active {
-    position: absolute;
-}
+    &.fullscreen {
+        @apply w-full h-full p-10 gap-10;
+        grid-template-columns: 3fr 2fr;
 
-.v-enter-from,
-.v-leave-to {
-    opacity: 0;
+        .info {
+            @apply text-center flex flex-col justify-center mb-40;
+            .title {
+                @apply text-6xl mb-10;
+            }
+            .subtitle {
+                @apply text-2xl;
+            }
+        }
+    }
+    &.mini {
+        @apply *:pointer-events-auto min-h-0;
+        @apply rounded-xl focus-within:ring-1 focus-within:ring-ring/50 relative min-w-0 shrink-0 border bg-card text-card-foreground transition-colors gap-2 p-2 pt-4 px-4 text-sm w-full max-w-4xl max-h-full;
+        grid-template-rows: 1fr max-content;
+        max-height: min(48rem, 100%);
+    }
 }
 </style>

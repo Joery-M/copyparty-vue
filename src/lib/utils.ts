@@ -162,8 +162,8 @@ export const useThumbnails = (file: MaybeRefOrGetter<FileEntry | string[]>, big 
     const p = toRef(file);
     const path = computed(() => (Array.isArray(p.value) ? p.value : p.value.fullPath));
     return computed(() => ({
-        webp: getApiUrl(path.value, { th: 'w' + (big ? 'f3' : ''), no_fallback: '', cache: '' }),
-        jxl: getApiUrl(path.value, { th: 'x' + (big ? 'f3' : ''), no_fallback: '', cache: '' }),
-        jpeg: getApiUrl(path.value, { th: 'j' + (big ? 'f3' : ''), no_fallback: '', cache: '' }),
+        webp: getApiUrl(path.value, { th: 'w' + (big ? '^' : ''), no_fallback: '', cache: '' }),
+        jxl: getApiUrl(path.value, { th: 'x' + (big ? '^' : ''), no_fallback: '', cache: '' }),
+        jpeg: getApiUrl(path.value, { th: 'j' + (big ? '^' : ''), no_fallback: '', cache: '' }),
     }));
 };

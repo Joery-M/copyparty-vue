@@ -313,6 +313,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
             v-show="!isLoading"
             class="pointer-events-auto"
             :file
+            :is-fullscreen="fullscreenElement.isFullscreen.value"
         />
         <MediaControls
             ref="mediaControls"
@@ -335,8 +336,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
 @reference "@/style.css";
 
 .wrapper {
-    @apply grid size-full pointer-events-none gap-5;
-    grid-template-rows: min-content 1fr min-content;
+    @apply flex flex-col size-full pointer-events-none gap-5;
     --viewer-margin-top: env(safe-area-inset-top);
     --viewer-margin-bottom: env(safe-area-inset-bottom);
 
