@@ -58,7 +58,12 @@ export const useMediaControls = () => {
     return root;
 };
 
-const stringOrUndefined = (v: any) => (typeof v === 'string' && !!v ? v : undefined);
+const stringOrUndefined = (v: any) =>
+    typeof v === 'string' || !!v
+        ? v
+        : typeof v === 'number' && !Number.isNaN(v)
+          ? v.toString()
+          : undefined;
 const isValidNum = (v: number) => !Number.isNaN(Number(v)) && Number.isFinite(v);
 
 export function useMediaMeta(f: MaybeRefOrGetter<FileEntry>) {
