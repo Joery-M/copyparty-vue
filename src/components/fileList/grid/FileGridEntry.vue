@@ -15,8 +15,10 @@ import { canView, FileClassification } from '@/lib/classifyExt';
 import { Directory } from '@/lib/interop';
 import { deselectAll, HSVtoRGB, seededRandom, useThumbnails } from '@/lib/utils';
 import { useFileSelection } from '@/stores/useFileSelection';
+import { useHandlers } from '@/stores/useHandlers';
 
 const router = useRouter();
+const handlers = useHandlers();
 const fileSelection = useFileSelection();
 
 const props = defineProps<{
@@ -50,11 +52,7 @@ function onDoubleClick() {
     }
 
     if (canView(originalEntry.value.classification)) {
-        router.push({
-            name: 'viewer',
-            params: { path: props.dir.concat('') },
-            hash: '#' + originalEntry.value.name,
-        });
+        handlers.view(originalEntry.value);
     } else {
         location.href = getApiUrl(originalEntry.value.fullPath);
     }

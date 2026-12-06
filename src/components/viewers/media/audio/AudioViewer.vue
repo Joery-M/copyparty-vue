@@ -1,6 +1,4 @@
 <script lang="ts" setup>
-import type { ComputedRef, ShallowRef } from 'vue';
-
 import { defineQueryOptions, useQuery, useQueryCache } from '@pinia/colada';
 import { useEventListener, useTimeoutFn, watchImmediate, whenever } from '@vueuse/core';
 import { Howl } from 'howler';
@@ -26,24 +24,6 @@ const previewStore = usePreview();
 const settings = useSettings();
 const titleId = useId();
 
-export interface Player {
-    howl: Howl;
-    node: HTMLAudioElement;
-    playing: Readonly<ShallowRef<boolean>>;
-    volume: Readonly<ShallowRef<number>>;
-    muted: Readonly<ShallowRef<boolean>>;
-    duration: Readonly<ShallowRef<number>>;
-    time: Readonly<ShallowRef<number>>;
-    error: Readonly<ShallowRef<any>>;
-    loading: ComputedRef<boolean>;
-    seek: (time: number) => void;
-    play: () => void;
-    pause: () => void;
-    stop: () => void;
-    toggleMute: () => void;
-    destroy: () => void;
-}
-
 const state = shallowRef<'unloaded' | 'loading' | 'loaded'>('unloaded');
 const error = shallowRef<any>(undefined);
 const playing = computedWithExternalSetter(false, (v) =>
@@ -55,6 +35,10 @@ const volume = computedWithExternalSetter(settings.preview.audio.volume, (v) =>
 const muted = computedWithExternalSetter(settings.preview.audio.muted, (v) => howl.value?.mute(v));
 const duration = shallowRef(0);
 const time = computedWithExternalSetter(0, (v) => (howl.value?.seek(v), time.setInternal(v)));
+const playbackRate = computedWithExternalSetter(
+    settings.preview.audio.playbackRate,
+    (v) => (howl.value?.rate(v), playbackRate.setInternal(v))
+);
 const node = shallowRef<HTMLAudioElement | null>(null);
 
 const useHowl = defineQueryOptions((file: FileEntry) => ({
@@ -85,6 +69,7 @@ watchImmediate(howl, (howl, _, onCleanup) => {
     if (!howl) return;
     howl.volume(volume.value);
     howl.mute(muted.value);
+    howl.rate(playbackRate.value);
 
     // Square these away before any festivities
     playing.setInternal(false);
@@ -171,6 +156,7 @@ const controls = provideMediaControls({
     volume: volume,
     buffered: readonly(buffered),
     duration: shallowReadonly(duration),
+    playbackRate,
     size: readonly(shallowRef(null)),
     loading: computed(() => state.value === 'loading'),
     error: shallowReadonly(error),
@@ -193,10 +179,28 @@ useShortcut('ArrowRight', () => (time.value += 5));
 useShortcut('j', () => (time.value -= 10));
 useShortcut('l', () => (time.value += 10));
 
+const steps = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 4, 6, 8, 12, 14, 16];
+
+function stepSpeed(dir: -1 | 1) {
+    const curRate = playbackRate.value;
+    const closest = steps.reduce((prev, curr) =>
+        Math.abs(curr - curRate) < Math.abs(prev - curRate) ? curr : prev
+    );
+    const index = steps.indexOf(closest);
+    if ((dir === -1 && index === 0) || (dir === 1 && index === steps.length - 1))
+        return (playbackRate.value = closest);
+    playbackRate.value = steps[index + dir];
+}
+useShortcut('<', () => stepSpeed(-1));
+useShortcut('>', () => stepSpeed(1));
+
 const queryCache = useQueryCache();
-// This preloads the next track when there are less than 10 seconds left
+// This preloads the next track when there are less than 10 seconds left (accounting for playback rate)
 whenever(
-    () => settings.preview.audio.autoPlayNext && playing.value && duration.value - time.value < 10,
+    () =>
+        settings.preview.audio.autoPlayNext &&
+        playing.value &&
+        duration.value - time.value < 10 / playbackRate.value,
     async () => {
         const nextItem = previewStore.nextPrevItems[1];
         if (!nextItem) return;

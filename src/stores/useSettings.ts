@@ -19,11 +19,13 @@ const DEFAULT_SETTINGS = {
         video: {
             volume: 1,
             muted: false,
+            playbackRate: 1,
         },
         audio: {
             volume: 1,
             muted: false,
             autoPlayNext: false,
+            playbackRate: 1,
         },
     },
     fileView: {

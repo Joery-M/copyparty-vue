@@ -105,6 +105,7 @@ function onClick(event: MouseEvent) {
                         name: 'viewer',
                         params: { path: routeState.dir.concat('') },
                         hash: '#' + entry.name,
+                        replace: true,
                     }"
                 >
                     {{ entry.name }}

@@ -5,7 +5,7 @@ import { Grid2X2, List } from '@lucide/vue';
 import { createReusableTemplate, syncRef, usePreferredReducedMotion } from '@vueuse/core';
 import { ref } from 'vue';
 
-import { refWithInit } from '@/lib/utils';
+import { clamp, refWithInit } from '@/lib/utils';
 import { useSettings } from '@/stores/useSettings';
 
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@shadcn/hover-card';
@@ -29,7 +29,11 @@ syncRef(gridView, curView, {
     transform: {
         ltr: (v) => (v ? 'grid' : 'list'),
         rtl: (v) => {
-            if (v === undefined) return gridView.value;
+            if (v === undefined) {
+                // Reset
+                curView.value = gridView.value ? 'grid' : 'list';
+                return gridView.value;
+            }
             const v1 = Array.isArray(v) ? v[0] : v;
             return v1 === 'grid';
         },
@@ -51,7 +55,7 @@ const [DefineGridToggleItem, ReuseGridToggleItem] = createReusableTemplate();
             </ToggleGroupItem>
         </DefineGridToggleItem>
 
-        <HoverCard v-if="gridView">
+        <HoverCard v-if="gridView" :open-delay="100">
             <HoverCardTrigger as-child>
                 <ReuseGridToggleItem />
             </HoverCardTrigger>
@@ -66,7 +70,7 @@ const [DefineGridToggleItem, ReuseGridToggleItem] = createReusableTemplate();
                             : (gridSize = $event[0]))
                     "
                     @value-commit="
-                        gridSize = Math.min(Math.max($event[0], 28), 150);
+                        gridSize = clamp($event[0], 28, 150);
                         commit();
                     "
                     :min="25"

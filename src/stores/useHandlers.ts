@@ -25,14 +25,20 @@ export const useHandlers = defineStore('handlers', () => {
     const dialog = useConfirm();
     const prompt = usePrompt();
 
+    function view(dir: string[], fileName: string): void;
+    function view(file: AnyDirectoryEntry): void;
+    function view(entry: string[] | AnyDirectoryEntry, name?: string): void {
+        const dir = Array.isArray(entry) ? entry : entry.fullPath.slice(0, -1);
+        const fileName = Array.isArray(entry) ? name : entry.name;
+        router.push({
+            name: 'viewer',
+            params: { path: dir.concat('') },
+            hash: '#' + fileName,
+        });
+    }
+
     return {
-        view(dir: string[], fileName: string) {
-            router.push({
-                name: 'viewer',
-                params: { path: dir.concat('') },
-                hash: '#' + fileName,
-            });
-        },
+        view: view,
         download(file: AnyDirectoryEntry) {
             const aTag = document.createElement('a');
             aTag.setAttribute('href', getApiUrl(file.fullPath, ['dl']));

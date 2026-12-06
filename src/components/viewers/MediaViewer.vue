@@ -22,6 +22,7 @@ import AudioButtons from '@/components/viewers/media/audio/AudioButtons.vue';
 import AudioViewer from '@/components/viewers/media/audio/AudioViewer.vue';
 import ImageViewer from '@/components/viewers/media/image/ImageViewer.vue';
 import PlaybackControls from '@/components/viewers/media/PlaybackControls.vue';
+import PlaybackSpeedButton from '@/components/viewers/media/PlaybackSpeedButton.vue';
 import { provideMediaViewerRoot } from '@/components/viewers/media/useMediaInterface.ts';
 import VideoViewer from '@/components/viewers/media/video/VideoViewer.vue';
 import ZoomableComponent from '@/components/viewers/media/ZoomableComponent.vue';
@@ -240,13 +241,17 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         <Maximize v-else />
                     </Button>
                 </Tooltip>
+                <PlaybackSpeedButton
+                    v-if="file.classification === FileClassification.Video"
+                    :wrapper-id
+                    :disabled="isLoading || isError"
+                />
+            </ButtonGroup>
+            <ButtonGroup v-if="file.classification === FileClassification.Audio">
+                <AudioButtons :disabled="isLoading || isError" :wrapper-id />
+                <PlaybackSpeedButton :disabled="isLoading || isError" :wrapper-id />
             </ButtonGroup>
             <ZoomControls v-if="zoomable" :zoomable :disabled="isLoading || isError" />
-            <AudioButtons
-                v-if="file.classification === FileClassification.Audio"
-                :disabled="isLoading || isError"
-                :wrapper-id
-            />
             <ButtonGroup>
                 <Tooltip :content="$t('viewer.media.next') + ' (N)'">
                     <Button
@@ -289,7 +294,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
             "
         >
             <!-- This is a spacer for when we're in fullscreen -->
-            <div v-if="fullscreenElement.isFullscreen.value"></div>
+            <div v-if="fullscreenElement.isFullscreen.value" class="flex-1"></div>
             <ZoomableComponent
                 v-slot="attrs"
                 :raw-media-size="mediaInterface?.size.value"

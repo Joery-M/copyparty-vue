@@ -41,6 +41,7 @@ provideMediaControls({
     time: shallowRef(0),
     volume: shallowRef(0),
     duration: shallowRef(0),
+    playbackRate: shallowRef(0),
     muted: shallowRef(false),
     playing: shallowRef(false),
     size: readonly(size),

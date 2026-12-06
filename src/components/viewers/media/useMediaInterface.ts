@@ -26,6 +26,7 @@ export interface MediaControlsInterface {
     playing: ShallowRef<boolean>;
     muted: ShallowRef<boolean>;
     volume: ShallowRef<number>;
+    playbackRate: ShallowRef<number>;
     size: Readonly<ShallowRef<readonly [number, number] | null>>;
     buffered: Readonly<ShallowRef<number>>;
     loading: Readonly<ShallowRef<boolean>>;
@@ -47,6 +48,12 @@ export const provideMediaControls = (controls: MediaControlsInterface) => {
     root.value = controls;
     onScopeDispose(() => (root.value = null));
     return controls;
+};
+
+export const useMediaControls = () => {
+    const root = inject(ROOT_MEDIA_VIEWER);
+    if (!root) throw new Error('No media viewer root found');
+    return root;
 };
 
 const stringOrUndefined = (v: any) => (typeof v === 'string' && !!v ? v : undefined);

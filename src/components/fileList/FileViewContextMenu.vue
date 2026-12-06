@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Download, ExternalLink, FileVideo, Image, TextInitial } from '@lucide/vue';
+import { Download, ExternalLink, FileVideo, Image, Music4, TextInitial } from '@lucide/vue';
 import { useFileDialog } from '@vueuse/core';
 import { injectMenuContext } from 'reka-ui/internal';
 import { computed } from 'vue';
@@ -8,7 +8,7 @@ import type { UrlQueryObject } from '@/lib/api';
 import type { AnyDirectoryEntry } from '@/lib/interop';
 
 import { API } from '@/lib/api';
-import { FileClassification } from '@/lib/classifyExt';
+import { canView, FileClassification } from '@/lib/classifyExt';
 import { useShortcutGuard } from '@/lib/keyboard.ts';
 import { useFileSelection } from '@/stores/useFileSelection.ts';
 import { useHandlers } from '@/stores/useHandlers';
@@ -41,15 +41,6 @@ const props = defineProps<{ dir: string[]; file?: AnyDirectoryEntry; perms: API.
 const canWrite = computed(() => props.perms.includes('write'));
 const canDelete = computed(() => props.perms.includes('delete'));
 
-const canView = computed(
-    () =>
-        props.file &&
-        (props.file.classification === FileClassification.PlainText ||
-            props.file.classification === FileClassification.RasterImage ||
-            props.file.classification === FileClassification.RichText ||
-            props.file.classification === FileClassification.VectorImage ||
-            props.file.classification === FileClassification.Video)
-);
 const canDownload = computed(
     () => props.file && props.file.classification !== FileClassification.Directory
 );
@@ -83,7 +74,7 @@ const downloadArchive = (params: UrlQueryObject) =>
         </Tooltip>
         <Tooltip :content="$t('actions.view')">
             <ContextMenuItem
-                :disabled="!canView"
+                :disabled="!canView(file.classification)"
                 class="p-2"
                 @click="
                     handlers.view(dir, file.name);
@@ -91,6 +82,10 @@ const downloadArchive = (params: UrlQueryObject) =>
                 "
             >
                 <FileVideo class="size-4" v-if="file.classification === FileClassification.Video" />
+                <Music4
+                    class="size-4"
+                    v-else-if="file.classification === FileClassification.Audio"
+                />
                 <TextInitial
                     class="size-4"
                     v-else-if="

@@ -167,3 +167,9 @@ export const useThumbnails = (file: MaybeRefOrGetter<FileEntry | string[]>, big 
         jpeg: getApiUrl(path.value, { th: 'j' + (big ? '^' : ''), no_fallback: '', cache: '' }),
     }));
 };
+
+export function clamp(value: number, lower?: number, upper?: number) {
+    if (lower != null) value = Math.max(value, lower);
+    if (upper != null) value = Math.min(value, upper);
+    return value;
+}

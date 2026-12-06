@@ -4,10 +4,13 @@ import { computed, onMounted, readonly, shallowRef, useTemplateRef, watch } from
 
 import type { FileEntry } from '@/lib/interop';
 
-import { provideMediaControls, useMediaSession } from '@/components/viewers/media/useMediaInterface';
+import {
+    provideMediaControls,
+    useMediaSession,
+} from '@/components/viewers/media/useMediaInterface';
 import { getApiUrl } from '@/lib/api';
 import { useShortcut } from '@/lib/keyboard';
-import { computedWithExternalSetter } from '@/lib/utils';
+import { clamp, computedWithExternalSetter } from '@/lib/utils';
 import { useSettings } from '@/stores/useSettings';
 
 const props = defineProps<{ file: FileEntry }>();
@@ -32,9 +35,7 @@ const playing = computedWithExternalSetter(false, (v) =>
 );
 const volume = computedWithExternalSetter(
     1,
-    (v) =>
-        video.value &&
-        (video.value.volume = settings.preview.video.volume = Math.max(Math.min(v, 1), 0))
+    (v) => video.value && (video.value.volume = settings.preview.video.volume = clamp(v, 0, 1))
 );
 const muted = computedWithExternalSetter(
     false,
@@ -42,15 +43,22 @@ const muted = computedWithExternalSetter(
 );
 const duration = shallowRef(0);
 const buffered = shallowRef(0);
+const playbackRate = computedWithExternalSetter(
+    1,
+    (v) =>
+        video.value &&
+        (video.value.playbackRate = settings.preview.video.playbackRate = clamp(v, 0.001, 16))
+);
 const size = shallowRef<[number, number] | null>(null);
 
 onMounted(() => {
     if (!video.value) return;
-    time.setInternal(video.value.currentTime);
-    playing.setInternal(!video.value.paused);
-    duration.value = video.value.duration;
+    time.setInternal(video.value!.currentTime);
+    playing.setInternal(!video.value!.paused);
+    duration.value = video.value!.duration;
     volume.value = settings.preview.video.volume;
     muted.value = settings.preview.video.muted;
+    playbackRate.value = settings.preview.video.playbackRate;
     size.value = video.value && [video.value.width, video.value.height];
     updateBuffered();
 });
@@ -79,6 +87,13 @@ useEventListener(
         ((settings.preview.video.volume = volume.setInternal(video.value.volume)),
         (settings.preview.video.muted = muted.setInternal(video.value.muted)))
 );
+useEventListener(
+    video,
+    'ratechange',
+    () =>
+        video.value &&
+        (settings.preview.video.playbackRate = playbackRate.setInternal(video.value.playbackRate))
+);
 
 const updateBuffered = () => {
     if (!video.value) return;
@@ -100,6 +115,7 @@ const controls = provideMediaControls({
     volume,
     muted,
     duration,
+    playbackRate,
     size: readonly(size),
     buffered: readonly(buffered),
     loading: readonly(isLoading),
@@ -116,6 +132,21 @@ useShortcut('ArrowLeft', () => (time.value -= 5));
 useShortcut('ArrowRight', () => (time.value += 5));
 useShortcut('j', () => (time.value -= 10));
 useShortcut('l', () => (time.value += 10));
+
+const steps = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 4, 6, 8, 12, 14, 16];
+
+function stepSpeed(dir: -1 | 1) {
+    const curRate = playbackRate.value;
+    const closest = steps.reduce((prev, curr) =>
+        Math.abs(curr - curRate) < Math.abs(prev - curRate) ? curr : prev
+    );
+    const index = steps.indexOf(closest);
+    if ((dir === -1 && index === 0) || (dir === 1 && index === steps.length - 1))
+        return (playbackRate.value = closest);
+    playbackRate.value = steps[index + dir];
+}
+useShortcut('<', () => stepSpeed(-1));
+useShortcut('>', () => stepSpeed(1));
 </script>
 
 <template>
