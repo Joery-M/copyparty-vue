@@ -8,12 +8,12 @@ import { computed, readonly, ref, shallowReadonly, shallowRef, useId } from 'vue
 
 import type { FileEntry } from '@/lib/interop';
 
-import AlbumArt from '@/components/viewers/AlbumArt.vue';
+import AlbumArt from '@/components/viewers/media/audio/AlbumArt.vue';
 import {
     provideMediaControls,
     useMediaMeta,
     useMediaSession,
-} from '@/components/viewers/useMediaInterface';
+} from '@/components/viewers/media/useMediaInterface';
 import { getApiUrl } from '@/lib/api';
 import { useShortcut } from '@/lib/keyboard';
 import { computedWithExternalSetter, useThumbnails } from '@/lib/utils';

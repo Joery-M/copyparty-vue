@@ -4,7 +4,7 @@ import { computed, onMounted, readonly, shallowRef, useTemplateRef, watch } from
 
 import type { FileEntry } from '@/lib/interop';
 
-import { provideMediaControls } from '@/components/viewers/useMediaInterface';
+import { provideMediaControls } from '@/components/viewers/media/useMediaInterface';
 import { getApiUrl } from '@/lib/api';
 import { useSettings } from '@/stores/useSettings';
 

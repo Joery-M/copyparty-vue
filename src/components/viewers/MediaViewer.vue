@@ -18,14 +18,14 @@ import type { FileEntry } from '@/lib/interop';
 import ImagePixelated from '@/assets/image-pixelated.svg?raw';
 import ImageSmooth from '@/assets/image-smooth.svg?raw';
 import Tooltip from '@/components/Tooltip.vue';
-import AudioButtons from '@/components/viewers/AudioButtons.vue';
-import AudioViewer from '@/components/viewers/AudioViewer.vue';
-import ImageViewer from '@/components/viewers/ImageViewer.vue';
-import MediaControls from '@/components/viewers/MediaControls.vue';
-import { provideMediaViewerRoot } from '@/components/viewers/useMediaInterface.ts';
-import VideoViewer from '@/components/viewers/VideoViewer.vue';
-import ZoomableComponent from '@/components/viewers/ZoomableComponent.vue';
-import ZoomControls from '@/components/viewers/ZoomControls.vue';
+import AudioButtons from '@/components/viewers/media/audio/AudioButtons.vue';
+import AudioViewer from '@/components/viewers/media/audio/AudioViewer.vue';
+import ImageViewer from '@/components/viewers/media/image/ImageViewer.vue';
+import PlaybackControls from '@/components/viewers/media/PlaybackControls.vue';
+import { provideMediaViewerRoot } from '@/components/viewers/media/useMediaInterface.ts';
+import VideoViewer from '@/components/viewers/media/video/VideoViewer.vue';
+import ZoomableComponent from '@/components/viewers/media/ZoomableComponent.vue';
+import ZoomControls from '@/components/viewers/media/ZoomControls.vue';
 import { useLoadingState } from '@/lib/api';
 import { FileClassification } from '@/lib/classifyExt';
 import { useShortcut } from '@/lib/keyboard.ts';
@@ -63,7 +63,9 @@ const backgroundTypeButton = useTemplateRef('backgroundTypeButton');
 const backgroundTypeSelectOpen = ref(false);
 
 const mediaElem =
-    useTemplateRef<ComponentInstance<typeof ImageViewer | typeof VideoViewer>>('media');
+    useTemplateRef<ComponentInstance<typeof ImageViewer | typeof VideoViewer | typeof AudioViewer>>(
+        'media'
+    );
 
 const mediaInterface = provideMediaViewerRoot();
 
@@ -81,10 +83,10 @@ watch(
 const controlsElem = useTemplateRef('controls');
 const controlsBounds = useElementBounding(controlsElem);
 
-const mediaControlsElem = useTemplateRef<ComponentPublicInstance<typeof MediaControls> | null>(
-    'mediaControls'
-);
-const mediaControlsBounds = useElementBounding(mediaControlsElem);
+const playbackControlsElem = useTemplateRef<ComponentPublicInstance<
+    typeof PlaybackControls
+> | null>('playbackControls');
+const playbackControlsBounds = useElementBounding(playbackControlsElem);
 
 const wrapperElem = useTemplateRef('wrapper');
 const fullscreenElement = useFullscreen(wrapperElem);
@@ -102,12 +104,12 @@ const isOverlappingControls = refDebounced(
     ),
     50
 );
-const isOverlappingMediaControls = refDebounced(
+const isOverlappingPlaybackControls = refDebounced(
     computed(
         () =>
             !!zoomable.value &&
             !isLoading.value &&
-            mediaBounds.bottom.value >= mediaControlsBounds.top.value
+            mediaBounds.bottom.value >= playbackControlsBounds.top.value
     ),
     50
 );
@@ -120,17 +122,17 @@ const isCursorInside = computed(
     () => isCursorInsideWrapper.value || backgroundTypeSelectOpen.value
 );
 whenever(
-    () => isOverlappingControls.value || isOverlappingMediaControls.value,
+    () => isOverlappingControls.value || isOverlappingPlaybackControls.value,
     () => isIdle.reset()
 );
 
 const hideControls = computed(
     () => isOverlappingControls.value && (isIdle.idle.value || !isCursorInside.value)
 );
-const hideMediaControls = computed(
+const hidePlaybackControls = computed(
     () =>
-        !!mediaControlsElem.value &&
-        isOverlappingMediaControls.value &&
+        !!playbackControlsElem.value &&
+        isOverlappingPlaybackControls.value &&
         (isIdle.idle.value || !isCursorInside.value)
 );
 
@@ -336,8 +338,8 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
             :file
             :is-fullscreen="fullscreenElement.isFullscreen.value"
         />
-        <MediaControls
-            ref="mediaControls"
+        <PlaybackControls
+            ref="playbackControls"
             v-if="
                 !isLoadingDebounced &&
                 mediaInterface &&
@@ -345,9 +347,9 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                     file.classification === FileClassification.Audio)
             "
             :media="mediaInterface"
-            :class="{ hide: hideMediaControls, overlap: isOverlappingMediaControls }"
+            :class="{ hide: hidePlaybackControls, overlap: isOverlappingPlaybackControls }"
             :file
-            :hide="hideMediaControls"
+            :hide="hidePlaybackControls"
             :wrapper-id
         />
     </div>

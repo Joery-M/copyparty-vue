@@ -4,7 +4,7 @@ import type { HTMLAttributes } from 'vue';
 import { Pause, Play, Volume, Volume1, Volume2, VolumeOff } from '@lucide/vue';
 import { computed, ref, watchEffect } from 'vue';
 
-import type { MediaControlsInterface } from '@/components/viewers/useMediaInterface';
+import type { MediaControlsInterface } from '@/components/viewers/media/useMediaInterface';
 import type { FileEntry } from '@/lib/interop';
 
 import { formatTimeNoMs } from '@/lib/format';
