@@ -112,8 +112,8 @@
       "rotate_cw": "Rotate clockwise",
       "prev": "Previous",
       "next": "Next",
-      "autoplay": "Auto next enabled",
-      "autoplay_off": "Auto next disabled",
+      "autoplay": "Autoplay enabled",
+      "autoplay_off": "Autoplay disabled",
       "speed": "Playback speed",
       "x_speed": "{0}x"
     },

@@ -65,14 +65,14 @@ const showFallback = computed(() => !loaded.value || errored.value);
 }
 
 .fallback {
-    @apply aspect-square size-full grid place-items-center bg-sidebar-accent pointer-events-none rounded-md;
+    @apply aspect-square size-full grid place-items-center bg-sidebar-accent pointer-events-none;
     > p {
         @apply text-center text-accent-foreground text-2xl font-mono select-none;
     }
 }
 
 img {
-    @apply max-h-full max-w-full h-full opacity-100 z-1 relative rounded-md m-auto;
+    @apply max-h-full max-w-full w-full h-full object-contain opacity-100 z-1 relative;
     &.hide {
         @apply size-0 min-h-0 min-w-0 max-w-0 max-h-0 absolute;
     }
@@ -81,8 +81,12 @@ img {
 .albumArt.fullscreen {
     background: none;
 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
     .fallback {
-        @apply max-w-128 max-h-128;
+        @apply max-w-128 max-h-128 rounded-md;
     }
 }
 </style>

@@ -114,6 +114,11 @@ watchImmediate(howl, (howl, _, onCleanup) => {
         const res = howl.mute();
         if (typeof res === 'boolean') settings.preview.audio.muted = muted.setInternal(res);
     });
+    howl.on('rate', () => {
+        const res = howl.rate();
+        if (typeof res === 'number')
+            settings.preview.audio.playbackRate = playbackRate.setInternal(res);
+    });
     howl.on('loaderror', () => (state.value = howl.state()));
     howl.on('loaderror', (_, err) => ((error.value = err), howl.unload()));
     howl.on('playerror', (_, err) => ((error.value = err), howl.unload()));
@@ -200,7 +205,7 @@ whenever(
     () =>
         settings.preview.audio.autoPlayNext &&
         playing.value &&
-        duration.value - time.value < 10 / playbackRate.value,
+        duration.value - time.value < 10 * playbackRate.value,
     async () => {
         const nextItem = previewStore.nextPrevItems[1];
         if (!nextItem) return;
@@ -290,7 +295,7 @@ whenever(
     }
     &.mini {
         @apply *:pointer-events-auto min-h-0;
-        @apply rounded-xl focus-within:ring-1 focus-within:ring-ring/50 relative min-w-0 shrink-0 border bg-card text-card-foreground transition-colors gap-2 p-2 pt-4 px-4 text-sm w-full max-w-178 max-h-full;
+        @apply rounded-xl focus-within:ring-1 focus-within:ring-ring/50 relative min-w-0 shrink-0 border bg-card text-card-foreground gap-2 p-2 pt-4 px-4 text-sm w-full max-w-178 max-h-full;
         grid-template-rows: 1fr max-content;
         max-height: min(48rem, 100%);
     }
