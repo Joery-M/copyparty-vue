@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useEventListener } from '@vueuse/core';
+import { useEventListener, useRafFn } from '@vueuse/core';
 import { computed, onMounted, readonly, shallowRef, useTemplateRef, watch } from 'vue';
 
 import type { FileEntry } from '@/lib/interop';
@@ -21,15 +21,16 @@ const video = useTemplateRef('video');
 
 const mediaUrl = computed(() => getApiUrl(props.file.fullPath, ['raw']));
 watch(mediaUrl, () => {
-    isError.value = false;
-    isLoading.value = true;
+    error.value = false;
+    loading.value = true;
     duration.value = buffered.value = time.value = 0;
     size.value = null;
 });
 
 const time = computedWithExternalSetter(0, (v) => video.value && (video.value.currentTime = v));
-const isLoading = shallowRef(true);
-const isError = shallowRef(false);
+const buffering = shallowRef(true);
+const loading = shallowRef(true);
+const error = shallowRef(false);
 const playing = computedWithExternalSetter(false, (v) =>
     v ? video.value?.play() : video.value?.pause()
 );
@@ -52,10 +53,9 @@ const playbackRate = computedWithExternalSetter(
 const size = shallowRef<[number, number] | null>(null);
 
 onMounted(() => {
-    if (!video.value) return;
-    time.setInternal(video.value!.currentTime);
-    playing.setInternal(!video.value!.paused);
-    duration.value = video.value!.duration;
+    time.setInternal(video.value?.currentTime ?? 0);
+    playing.setInternal(!video.value?.paused);
+    duration.value = video.value?.duration ?? 0;
     volume.value = settings.preview.video.volume;
     muted.value = settings.preview.video.muted;
     playbackRate.value = settings.preview.video.playbackRate;
@@ -73,11 +73,11 @@ useEventListener(video, 'pause', () => playing.setInternal(false));
 useEventListener(video, 'click', () => (playing.value = !playing.value));
 
 useEventListener(video, ['loadedmetadata', 'loadeddata'], () => {
-    isLoading.value = false;
+    loading.value = false;
     duration.value = video.value?.duration ?? 0;
     size.value = video.value && [video.value.videoWidth, video.value.videoHeight];
 });
-useEventListener(video, 'error', () => (isError.value = true));
+useEventListener(video, 'error', () => (error.value = true));
 
 useEventListener(
     video,
@@ -109,6 +109,11 @@ const updateBuffered = () => {
 };
 useEventListener(video, ['progress', 'timeupdate'], updateBuffered);
 
+useRafFn(() => {
+    if (!video.value) return;
+    buffering.value = video.value?.readyState < 3;
+});
+
 const controls = provideMediaControls({
     time,
     playing,
@@ -118,10 +123,11 @@ const controls = provideMediaControls({
     playbackRate,
     size: readonly(size),
     buffered: readonly(buffered),
-    loading: readonly(isLoading),
-    error: readonly(isError),
+    loading: readonly(loading),
+    buffering: readonly(buffering),
+    error: readonly(error),
     node: video,
-    fastSeek: (n) => video.value?.fastSeek(n)
+    fastSeek: (n) => video.value?.fastSeek(n),
 });
 useMediaSession(controls, () => props.file);
 
@@ -151,5 +157,5 @@ useShortcut('>', () => stepSpeed(1));
 </script>
 
 <template>
-    <video ref="video" v-show="!isLoading" :src="mediaUrl" :alt="file.name" autoplay playsinline />
+    <video ref="video" v-show="!loading" :src="mediaUrl" :alt="file.name" autoplay playsinline />
 </template>

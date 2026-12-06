@@ -29,6 +29,7 @@ export interface MediaControlsInterface {
     playbackRate: ShallowRef<number>;
     size: Readonly<ShallowRef<readonly [number, number] | null>>;
     buffered: Readonly<ShallowRef<number>>;
+    buffering: Readonly<ShallowRef<boolean>>;
     loading: Readonly<ShallowRef<boolean>>;
     error: Readonly<ShallowRef<boolean>>;
     node: Readonly<ShallowRef<HTMLVideoElement | HTMLAudioElement | HTMLImageElement | null>>;

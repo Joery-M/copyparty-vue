@@ -16,6 +16,7 @@ import { HoverCard, HoverCardContent, HoverCardTrigger } from '@shadcn/hover-car
 import { Slider } from '@shadcn/slider';
 
 const { media } = defineProps<{
+    disabled?: boolean;
     media: MediaControlsInterface;
     class?: HTMLAttributes['class'];
 }>();
@@ -47,11 +48,17 @@ whenever(mediaViewerState.hidePlaybackControls, () => (showVolumeCard.value = fa
 
 <template>
     <div class="vid-controls" :class>
-        <Button variant="ghost" size="icon" @click="media.playing.value = !media.playing.value">
+        <Button
+            :disabled
+            variant="ghost"
+            size="icon"
+            @click="media.playing.value = !media.playing.value"
+        >
             <Pause v-if="media.playing.value" />
             <Play v-else />
         </Button>
         <Slider
+            :disabled
             :model-value="[time]"
             @update:model-value="writeTime"
             @pointerdown="
@@ -77,6 +84,7 @@ whenever(mediaViewerState.hidePlaybackControls, () => (showVolumeCard.value = fa
                 <Button
                     variant="ghost"
                     size="icon"
+                    :disabled
                     @wheel="volume += $event.deltaY / -1000"
                     @pointerdown.stop
                     @click.stop="

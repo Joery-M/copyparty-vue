@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { defineQueryOptions, useQuery, useQueryCache } from '@pinia/colada';
-import { useEventListener, watchImmediate, whenever } from '@vueuse/core';
+import { useEventListener, useRafFn, watchImmediate, whenever } from '@vueuse/core';
 import { Howl } from 'howler';
 import { computed, readonly, ref, shallowReadonly, shallowRef, useId } from 'vue';
 
@@ -25,6 +25,7 @@ const settings = useSettings();
 const titleId = useId();
 
 const loading = shallowRef(true);
+const buffering = shallowRef(true);
 const error = shallowRef<any>(undefined);
 const playing = computedWithExternalSetter(false, (v) =>
     v ? !howl.value?.playing() && howl.value?.play() : howl.value?.playing() && howl.value?.pause()
@@ -136,6 +137,11 @@ watchImmediate(howl, (howl, _, onCleanup) => {
     node.value = (howl as any)._sounds[0]?._node;
 });
 
+useRafFn(() => {
+    if (!node.value) return;
+    buffering.value = node.value?.readyState < 3;
+});
+
 const updateBuffered = () => {
     if (!node.value) return;
     const ranges = node.value.buffered;
@@ -160,6 +166,7 @@ const controls = provideMediaControls({
     playbackRate,
     size: readonly(shallowRef(null)),
     loading: readonly(loading),
+    buffering: readonly(buffering),
     error: shallowReadonly(error),
     node: shallowReadonly(node),
 });

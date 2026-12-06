@@ -85,8 +85,10 @@ const mediaElem =
 const mediaInterface = provideMediaViewerRoot();
 
 const isLoading = computed(() => !mediaInterface.value || !!mediaInterface.value.loading.value);
+const isBuffering = computed(() => !mediaInterface.value || !!mediaInterface.value.buffering.value);
 const isError = computed(() => !!mediaInterface.value?.error.value);
 const isLoadingDebounced = useLoadingState(isLoading, 1000);
+const isBufferingDebounced = useLoadingState(isBuffering, 1000);
 const isHoldingShift = useKeyModifier('Shift');
 
 // Restart the loading timer
@@ -262,7 +264,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         shortcut="n"
                         @click="previewStore.gotoSiblingMedia(1)"
                         @keydown.space.prevent
-                        @keydown.enter.prevent
+                        @keydown.enter.preventÆ
                     >
                         <ChevronRight />
                     </Button>
@@ -273,7 +275,10 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
         <div v-if="isError" class="size-full flex items-center justify-center">
             <p class="error-message">{{ $t('viewer.error') }}</p>
         </div>
-        <div v-else-if="isLoadingDebounced" class="size-full flex items-center justify-center">
+        <div
+            v-else-if="isLoadingDebounced || isBufferingDebounced"
+            class="size-full absolute flex items-center justify-center z-10 drop-shadow-xl drop-shadow-black"
+        >
             <Loader2 class="animate-spin" :size="48" />
         </div>
         <template
@@ -303,7 +308,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         file.classification === FileClassification.RasterImage ||
                         file.classification === FileClassification.VectorImage
                     "
-                    v-show="!isLoading && !isError"
+                    v-show="!isError"
                     v-bind="attrs"
                     :file
                     :style="{ cursor: isHoldingShift ? 'zoom-out' : 'zoom-in' }"
@@ -317,7 +322,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                 <VideoViewer
                     ref="media"
                     v-else-if="file.classification === FileClassification.Video"
-                    v-show="!isLoading && !isError"
+                    v-show="!isError"
                     v-bind="attrs"
                     :file
                     :class="[backgroundClass, 'media']"
@@ -328,15 +333,15 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
         <AudioViewer
             ref="media"
             v-else-if="file.classification === FileClassification.Audio"
-            v-show="!isLoadingDebounced && !isError"
+            v-show="!isError"
             class="pointer-events-auto"
             :file
             :is-fullscreen="fullscreenElement.isFullscreen.value"
         />
         <PlaybackControls
             ref="playbackControls"
+            :disabled="isLoadingDebounced || isBufferingDebounced || isError"
             v-if="
-                !isLoadingDebounced &&
                 mediaInterface &&
                 (file.classification === FileClassification.Video ||
                     file.classification === FileClassification.Audio)

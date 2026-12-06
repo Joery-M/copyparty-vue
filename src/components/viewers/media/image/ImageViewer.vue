@@ -46,6 +46,7 @@ provideMediaControls({
     playing: shallowRef(false),
     size: readonly(size),
     loading: readonly(isLoading),
+    buffering: readonly(shallowRef(false)),
     error: readonly(isError),
     node: image,
 });
@@ -54,6 +55,8 @@ provideMediaControls({
 <template>
     <img
         ref="image"
+        loading="eager"
+        fetchpriority="high"
         :src="mediaUrl"
         :alt="file.name"
         :style="{ imageRendering: settings.preview.pixelated ? 'pixelated' : 'smooth' }"
