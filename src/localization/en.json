@@ -113,7 +113,8 @@
       "prev": "Previous",
       "next": "Next",
       "autoplay": "Auto next enabled",
-      "autoplay_off": "Auto next disabled"
+      "autoplay_off": "Auto next disabled",
+      "eq": "Equalizer"
     },
     "error": "There was an error showing this file,\nplease try downloading it and viewing it outside the browser",
     "error_audio": "There was an error playing this file,\nplease try downloading it and viewing it outside the browser"

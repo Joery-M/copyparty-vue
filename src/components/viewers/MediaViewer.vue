@@ -18,7 +18,7 @@ import type { FileEntry } from '@/lib/interop';
 import ImagePixelated from '@/assets/image-pixelated.svg?raw';
 import ImageSmooth from '@/assets/image-smooth.svg?raw';
 import Tooltip from '@/components/Tooltip.vue';
-import AudioButton from '@/components/viewers/AudioButton.vue';
+import AudioButtons from '@/components/viewers/AudioButtons.vue';
 import AudioViewer from '@/components/viewers/AudioViewer.vue';
 import ImageViewer from '@/components/viewers/ImageViewer.vue';
 import MediaControls from '@/components/viewers/MediaControls.vue';
@@ -240,9 +240,10 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                 </Tooltip>
             </ButtonGroup>
             <ZoomControls v-if="zoomable" :zoomable :disabled="isLoading || isError" />
-            <AudioButton
+            <AudioButtons
                 v-if="file.classification === FileClassification.Audio"
                 :disabled="isLoading || isError"
+                :wrapper-id
             />
             <ButtonGroup>
                 <Tooltip :content="$t('viewer.media.next') + ' (N)'">
