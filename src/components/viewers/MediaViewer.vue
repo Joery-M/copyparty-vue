@@ -86,7 +86,7 @@ const mediaInterface = provideMediaViewerRoot();
 
 const isLoading = computed(() => !mediaInterface.value || !!mediaInterface.value.loading.value);
 const isError = computed(() => !!mediaInterface.value?.error.value);
-const isLoadingDebounced = useLoadingState(isLoading);
+const isLoadingDebounced = useLoadingState(isLoading, 1000);
 const isHoldingShift = useKeyModifier('Shift');
 
 // Restart the loading timer
@@ -419,11 +419,11 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
     @apply sm:justify-center pointer-events-none! *:pointer-events-auto z-10 h-8 opacity-100;
     top: calc(var(--viewer-margin-top) - calc(var(--spacing) * 8));
 
-    > ::v-deep [data-slot='button-group'] {
+    > :deep([data-slot='button-group']) {
         @apply transition-[opacity,filter] opacity-100;
     }
 
-    &.hide > ::v-deep [data-slot='button-group'] {
+    &.hide > :deep([data-slot='button-group']) {
         @apply opacity-0;
         & * {
             @apply cursor-none;
@@ -453,7 +453,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
 }
 
 /* Weird div that appears when the background selector is closed */
-.wrapper ::v-deep > div:empty {
+.wrapper :deep(> div:empty) {
     display: none;
 }
 </style>

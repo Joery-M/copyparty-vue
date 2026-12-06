@@ -21,6 +21,7 @@
       "ts": "Date",
       "title": "Title",
       "artist": "Artist",
+      "album": "Album",
       "circle": "Album artist",
       "genre": "Genre",
       "key": "Key",

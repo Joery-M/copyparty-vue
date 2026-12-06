@@ -19,7 +19,7 @@
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
     "@lucide/vue": "^1.70.0",
-    "@pinia/colada": "^1.4.9",
+    "@pinia/colada": "^2.0.0",
     "@shikijs/langs": "^4.6.0",
     "@shikijs/markdown-exit": "^4.6.0",
     "@shikijs/themes": "^4.6.0",
@@ -51,27 +51,27 @@
     "valibot": "^1.5.0",
     "vaul-vue": "^0.4.1",
     "vee-validate": "^4.15.1",
-    "vue": "^3.5.45",
-    "vue-i18n": "^11.4.18",
-    "vue-router": "^5.4.0",
+    "vue": "^3.5.47",
+    "vue-i18n": "^11.4.25",
+    "vue-router": "^5.6.1",
     "vue-sonner": "^2.0.9"
   },
   "devDependencies": {
-    "@intlify/unplugin-vue-i18n": "^11.2.8",
+    "@intlify/unplugin-vue-i18n": "^11.2.9",
     "@pinia/colada-devtools": "^2.1.0",
     "@types/howler": "^2.2.13",
     "@types/node": "^26.1.0",
-    "@vitejs/devtools": "^0.8.2",
-    "@vitejs/devtools-vite": "^0.8.2",
-    "@vitejs/plugin-vue": "^6.0.10",
+    "@vitejs/devtools": "^0.9.1",
+    "@vitejs/devtools-vite": "^0.9.1",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/devtools-api": "^8.2.1",
     "@vue/tsconfig": "^0.9.1",
-    "oxfmt": "^0.77.0",
-    "oxlint": "^1.92.0",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
     "sass-embedded": "^1.108.1",
     "typescript": "^6.0.2",
-    "vite": "^8.3.6",
+    "vite": "^8.4.1",
     "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.4.0"
   }
 }

@@ -8,14 +8,17 @@ import { refWithInit } from '@/lib/utils.ts';
 import { useDiskUsage } from '@/stores/useDiskUsage.ts';
 import { getDirFromRouteParams } from '@/stores/useRouteState';
 
-export const useListDirQuery = defineColadaLoader({
-    key: (to) => ['ls', ...getDirFromRouteParams(to.params)],
-    query: (to, { signal }) => API.getListDirectory(getDirFromRouteParams(to.params), signal),
-    refetchOnWindowFocus: false,
-    staleTime: 30_000,
-    errors: true,
-    lazy: true,
-});
+export const useListDirQuery = defineColadaLoader(
+    (to) => ({
+        key: ['ls', ...getDirFromRouteParams(to.params)],
+        query: ({ signal }) => API.getListDirectory(getDirFromRouteParams(to.params), signal),
+        staleTime: 30_000,
+        errors: true,
+    }),
+    {
+        lazy: true,
+    }
+);
 </script>
 
 <script setup lang="ts">
