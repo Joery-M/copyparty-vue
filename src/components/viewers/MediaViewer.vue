@@ -1,7 +1,24 @@
-<script setup lang="ts">
-import type { ComponentInstance, ComponentPublicInstance } from 'vue';
+<script lang="ts">
+interface MediaViewerState {
+    hideControls: ComputedRef<boolean>;
+    hidePlaybackControls: ComputedRef<boolean>;
+    controlsDisabled: ComputedRef<boolean>;
+    wrapperId: string;
+}
+const MEDIA_VIEWER = Symbol() as InjectionKey<MediaViewerState>;
 
-import { ChevronLeft, ChevronRight, Loader2, Maximize, Minimize, PaintBucket } from '@lucide/vue';
+const provideMediaViewerState = (state: MediaViewerState) => provide(MEDIA_VIEWER, state);
+
+export function useMediaViewer() {
+    const res = inject(MEDIA_VIEWER);
+    if (!res) throw new Error('Could not inject media viewer state');
+    return res;
+}
+</script>
+<script setup lang="ts">
+import type { ComponentInstance, ComponentPublicInstance, ComputedRef, InjectionKey } from 'vue';
+
+import { ChevronLeft, ChevronRight, Loader2, Maximize, Minimize } from '@lucide/vue';
 import {
     refDebounced,
     useElementBounding,
@@ -11,7 +28,7 @@ import {
     useKeyModifier,
     whenever,
 } from '@vueuse/core';
-import { computed, ref, useId, useTemplateRef, watch } from 'vue';
+import { computed, inject, provide, useId, useTemplateRef, watch } from 'vue';
 
 import type { FileEntry } from '@/lib/interop';
 
@@ -20,6 +37,7 @@ import ImageSmooth from '@/assets/image-smooth.svg?raw';
 import Tooltip from '@/components/Tooltip.vue';
 import AudioButtons from '@/components/viewers/media/audio/AudioButtons.vue';
 import AudioViewer from '@/components/viewers/media/audio/AudioViewer.vue';
+import BackgroundTypeButton from '@/components/viewers/media/BackgroundTypeButton.vue';
 import ImageViewer from '@/components/viewers/media/image/ImageViewer.vue';
 import PlaybackControls from '@/components/viewers/media/PlaybackControls.vue';
 import PlaybackSpeedButton from '@/components/viewers/media/PlaybackSpeedButton.vue';
@@ -37,7 +55,6 @@ import DialogFooter from '../ui/dialog/DialogFooter.vue';
 
 import { Button } from '@shadcn/button';
 import { ButtonGroup } from '@shadcn/button-group';
-import { Select, SelectContent, SelectGroup, SelectItem } from '@shadcn/select';
 
 const props = defineProps<{ file: FileEntry }>();
 
@@ -59,9 +76,6 @@ const backgroundClass = computed(() => {
             return {};
     }
 });
-
-const backgroundTypeButton = useTemplateRef('backgroundTypeButton');
-const backgroundTypeSelectOpen = ref(false);
 
 const mediaElem =
     useTemplateRef<ComponentInstance<typeof ImageViewer | typeof VideoViewer | typeof AudioViewer>>(
@@ -118,10 +132,7 @@ const isOverlappingPlaybackControls = refDebounced(
 const isIdle = useIdle(1500, {
     events: ['mousemove', 'resize', 'keydown', 'touchstart', 'wheel'],
 });
-const isCursorInsideWrapper = useElementHover(wrapperElem, { delayLeave: 250 });
-const isCursorInside = computed(
-    () => isCursorInsideWrapper.value || backgroundTypeSelectOpen.value
-);
+const isCursorInside = useElementHover(wrapperElem, { delayLeave: 250 });
 whenever(
     () => isOverlappingControls.value || isOverlappingPlaybackControls.value,
     () => isIdle.reset()
@@ -140,9 +151,15 @@ const hidePlaybackControls = computed(
 // Acts as if we opened another tooltip
 whenever(hideControls, () => document.dispatchEvent(new CustomEvent('tooltip.open')));
 
+provideMediaViewerState({
+    hideControls,
+    hidePlaybackControls,
+    wrapperId,
+    controlsDisabled: computed(() => isLoading.value || isError.value),
+});
+
 useShortcut(['f'], () => fullscreenElement.toggle());
 useShortcut(['p'], () => (settings.preview.pixelated = !settings.preview.pixelated));
-useShortcut(['b'], () => (backgroundTypeSelectOpen.value = true));
 
 useShortcut(['p'], () => previewStore.gotoSiblingMedia(0));
 useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
@@ -185,19 +202,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                     file.classification === FileClassification.Video
                 "
             >
-                <Tooltip :content="$t('viewer.media.background') + ' (B)'">
-                    <Button
-                        @click="backgroundTypeSelectOpen = true"
-                        variant="accent"
-                        ref="backgroundTypeButton"
-                        size="icon-lg"
-                        :aria-label="$t('viewer.media.background')"
-                        @keydown.space.prevent
-                        @keydown.enter.prevent
-                    >
-                        <PaintBucket />
-                    </Button>
-                </Tooltip>
+                <BackgroundTypeButton />
                 <Tooltip
                     v-if="
                         file.classification === FileClassification.RasterImage ||
@@ -241,17 +246,13 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         <Maximize v-else />
                     </Button>
                 </Tooltip>
-                <PlaybackSpeedButton
-                    v-if="file.classification === FileClassification.Video"
-                    :wrapper-id
-                    :disabled="isLoading || isError"
-                />
+                <PlaybackSpeedButton v-if="file.classification === FileClassification.Video" />
             </ButtonGroup>
             <ButtonGroup v-if="file.classification === FileClassification.Audio">
-                <AudioButtons :disabled="isLoading || isError" :wrapper-id />
-                <PlaybackSpeedButton :disabled="isLoading || isError" :wrapper-id />
+                <AudioButtons />
+                <PlaybackSpeedButton />
             </ButtonGroup>
-            <ZoomControls v-if="zoomable" :zoomable :disabled="isLoading || isError" />
+            <ZoomControls v-if="zoomable" :zoomable />
             <ButtonGroup>
                 <Tooltip :content="$t('viewer.media.next') + ' (N)'">
                     <Button
@@ -268,33 +269,22 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                 </Tooltip>
             </ButtonGroup>
         </DialogFooter>
-        <!-- Background color select -->
-        <Select v-model="settings.preview.bgType" v-model:open="backgroundTypeSelectOpen">
-            <SelectContent position="popper" :reference="backgroundTypeButton?.$el">
-                <SelectGroup>
-                    <SelectItem value="transparent"> Transparent </SelectItem>
-                    <SelectItem value="black"> Black </SelectItem>
-                    <SelectItem value="white"> White </SelectItem>
-                    <SelectItem value="grid"> Grid </SelectItem>
-                </SelectGroup>
-            </SelectContent>
-        </Select>
 
-        <div v-if="isLoadingDebounced" class="size-full flex items-center justify-center">
-            <Loader2 class="animate-spin" :size="48" />
-        </div>
         <div v-if="isError" class="size-full flex items-center justify-center">
             <p class="error-message">{{ $t('viewer.error') }}</p>
         </div>
+        <div v-else-if="isLoadingDebounced" class="size-full flex items-center justify-center">
+            <Loader2 class="animate-spin" :size="48" />
+        </div>
         <template
-            v-else-if="
+            v-if="
                 file.classification === FileClassification.RasterImage ||
                 file.classification === FileClassification.VectorImage ||
                 file.classification === FileClassification.Video
             "
         >
             <!-- This is a spacer for when we're in fullscreen -->
-            <div v-if="fullscreenElement.isFullscreen.value" class="flex-1"></div>
+            <div v-if="fullscreenElement.isFullscreen.value" class="flex-1">&nbsp;</div>
             <ZoomableComponent
                 v-slot="attrs"
                 :raw-media-size="mediaInterface?.size.value"
@@ -313,7 +303,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                         file.classification === FileClassification.RasterImage ||
                         file.classification === FileClassification.VectorImage
                     "
-                    v-show="!isLoading"
+                    v-show="!isLoading && !isError"
                     v-bind="attrs"
                     :file
                     :style="{ cursor: isHoldingShift ? 'zoom-out' : 'zoom-in' }"
@@ -327,7 +317,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
                 <VideoViewer
                     ref="media"
                     v-else-if="file.classification === FileClassification.Video"
-                    v-show="!isLoading"
+                    v-show="!isLoading && !isError"
                     v-bind="attrs"
                     :file
                     :class="[backgroundClass, 'media']"
@@ -338,7 +328,7 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
         <AudioViewer
             ref="media"
             v-else-if="file.classification === FileClassification.Audio"
-            v-show="!isLoadingDebounced"
+            v-show="!isLoadingDebounced && !isError"
             class="pointer-events-auto"
             :file
             :is-fullscreen="fullscreenElement.isFullscreen.value"
@@ -353,9 +343,6 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
             "
             :media="mediaInterface"
             :class="{ hide: hidePlaybackControls, overlap: isOverlappingPlaybackControls }"
-            :file
-            :hide="hidePlaybackControls"
-            :wrapper-id
         />
     </div>
 </template>
@@ -463,5 +450,10 @@ useShortcut(['n'], () => previewStore.gotoSiblingMedia(1));
 
 .error-message {
     @apply font-bold text-accent dark:text-accent-foreground text-shadow-lg text-shadow-black/60 text-lg text-center whitespace-pre-line;
+}
+
+/* Weird div that appears when the background selector is closed */
+.wrapper ::v-deep > div:empty {
+    display: none;
 }
 </style>

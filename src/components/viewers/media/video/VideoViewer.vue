@@ -121,6 +121,7 @@ const controls = provideMediaControls({
     loading: readonly(isLoading),
     error: readonly(isError),
     node: video,
+    fastSeek: (n) => video.value?.fastSeek(n)
 });
 useMediaSession(controls, () => props.file);
 

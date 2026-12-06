@@ -32,6 +32,7 @@ export interface MediaControlsInterface {
     loading: Readonly<ShallowRef<boolean>>;
     error: Readonly<ShallowRef<boolean>>;
     node: Readonly<ShallowRef<HTMLVideoElement | HTMLAudioElement | HTMLImageElement | null>>;
+    fastSeek?: (time: number) => void;
 }
 
 const ROOT_MEDIA_VIEWER: InjectionKey<ShallowRef<MediaControlsInterface | null>> = Symbol();

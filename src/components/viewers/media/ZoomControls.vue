@@ -6,10 +6,13 @@ import { Fullscreen, RotateCcw, RotateCw, ZoomIn, ZoomOut } from '@lucide/vue';
 import Tooltip from '@/components/Tooltip.vue';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
+import { useMediaViewer } from '@/components/viewers/MediaViewer.vue';
 
 import type ZoomableComponent from './ZoomableComponent.vue';
 
-defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: boolean }>();
+defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent> }>();
+
+const mediaViewerState = useMediaViewer();
 </script>
 
 <template>
@@ -23,7 +26,7 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                 size="icon-lg"
                 shortcut="+"
                 :aria-label="$t('viewer.media.zoom.in')"
-                :disabled="zoomable.isTooLarge || disabled"
+                :disabled="zoomable.isTooLarge || mediaViewerState.controlsDisabled.value"
             >
                 <ZoomIn />
             </Button>
@@ -41,7 +44,7 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                 class="text-base"
                 shortcut="1"
                 :aria-label="$t('viewer.media.zoom.to', { perc: 100 })"
-                :disabled
+                :disabled="mediaViewerState.controlsDisabled.value"
             >
                 {{
                     zoomable.enableZoomToFit
@@ -59,7 +62,7 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                 size="icon-lg"
                 shortcut="0"
                 :aria-label="$t('viewer.media.zoom.fit')"
-                :disabled
+                :disabled="mediaViewerState.controlsDisabled.value"
             >
                 <Fullscreen />
             </Button>
@@ -72,7 +75,9 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                 "
                 @keydown.space.prevent
                 @keydown.enter.prevent
-                :disabled="zoomable.smallestMediaAxis < 5 || disabled"
+                :disabled="
+                    zoomable.smallestMediaAxis < 5 || mediaViewerState.controlsDisabled.value
+                "
                 variant="accent"
                 size="icon-lg"
                 aria-keyshortcuts="-"
@@ -95,7 +100,7 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                 size="icon-lg"
                 shortcut="Shift+R"
                 :aria-label="$t('viewer.media.rotate_ccw')"
-                :disabled
+                :disabled="mediaViewerState.controlsDisabled.value"
             >
                 <RotateCcw />
             </Button>
@@ -111,7 +116,7 @@ defineProps<{ zoomable: ComponentInstance<typeof ZoomableComponent>; disabled?: 
                 variant="accent"
                 size="icon-lg"
                 :aria-label="$t('viewer.media.rotate_cw')"
-                :disabled
+                :disabled="mediaViewerState.controlsDisabled.value"
             >
                 <RotateCw />
             </Button>

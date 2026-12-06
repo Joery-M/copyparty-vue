@@ -331,9 +331,15 @@ export namespace API {
 export function useLoadingState(
     loading: MaybeRefOrGetter<boolean>,
     time = 200
-): Readonly<Ref<boolean>> & { restart: () => void } {
+): Readonly<Ref<boolean> & { restart: () => void }> {
     const state = toRef(loading);
-    const output = ref(false);
+    const output = ref(false) as Ref<boolean> & { restart: () => void };
+    output.restart = () => {
+        timer.stop();
+        output.value = false;
+        if (state.value) timer.start();
+    };
+
     const timer = useTimeoutFn(() => (output.value = true), time, {
         immediate: false,
     });
@@ -345,12 +351,5 @@ export function useLoadingState(
             output.value = false;
         }
     });
-    return {
-        ...readonly(output),
-        restart: () => {
-            timer.stop();
-            output.value = false;
-            if (state.value) timer.start();
-        },
-    };
+    return readonly(output) as Readonly<Ref<boolean> & { restart: () => void }>;
 }

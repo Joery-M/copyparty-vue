@@ -16,7 +16,7 @@ defineOptions({
 })
 
 const props = withDefaults(
-  defineProps<SelectContentProps & { class?: HTMLAttributes['class'] }>(),
+  defineProps<SelectContentProps & { class?: HTMLAttributes['class'], teleportTo?: string | HTMLElement }>(),
   {
     position: 'item-aligned',
     align: 'center',
@@ -24,13 +24,13 @@ const props = withDefaults(
 )
 const emits = defineEmits<SelectContentEmits>()
 
-const delegatedProps = reactiveOmit(props, 'class')
+const delegatedProps = reactiveOmit(props, ['class', 'teleportTo'])
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits)
 </script>
 
 <template>
-  <SelectPortal>
+  <SelectPortal :to="teleportTo">
     <SelectContent
       data-slot="select-content"
       :data-align-trigger="position === 'item-aligned'"

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { defineQueryOptions, useQuery, useQueryCache } from '@pinia/colada';
-import { useEventListener, useTimeoutFn, watchImmediate, whenever } from '@vueuse/core';
+import { useEventListener, watchImmediate, whenever } from '@vueuse/core';
 import { Howl } from 'howler';
 import { computed, readonly, ref, shallowReadonly, shallowRef, useId } from 'vue';
 
@@ -24,7 +24,7 @@ const previewStore = usePreview();
 const settings = useSettings();
 const titleId = useId();
 
-const state = shallowRef<'unloaded' | 'loading' | 'loaded'>('unloaded');
+const loading = shallowRef(true);
 const error = shallowRef<any>(undefined);
 const playing = computedWithExternalSetter(false, (v) =>
     v ? !howl.value?.playing() && howl.value?.play() : howl.value?.playing() && howl.value?.pause()
@@ -34,6 +34,7 @@ const volume = computedWithExternalSetter(settings.preview.audio.volume, (v) =>
 );
 const muted = computedWithExternalSetter(settings.preview.audio.muted, (v) => howl.value?.mute(v));
 const duration = shallowRef(0);
+const buffered = ref(0);
 const time = computedWithExternalSetter(0, (v) => (howl.value?.seek(v), time.setInternal(v)));
 const playbackRate = computedWithExternalSetter(
     settings.preview.audio.playbackRate,
@@ -74,8 +75,10 @@ watchImmediate(howl, (howl, _, onCleanup) => {
     // Square these away before any festivities
     playing.setInternal(false);
     time.setInternal(0);
+    buffered.value = 0;
     duration.value = 0;
-    state.value = howl.state();
+    loading.value = true;
+    error.value = undefined;
 
     let updateLoop: number | null;
     const updateTime = () => {
@@ -86,14 +89,9 @@ watchImmediate(howl, (howl, _, onCleanup) => {
     };
     onCleanup(() => updateLoop && cancelAnimationFrame(updateLoop));
 
-    const loadTimeout = useTimeoutFn(() => {
-        if (buffered.value === 0) error.value = 'timeout';
-    }, 10_000);
-    onCleanup(() => loadTimeout.stop());
-
     const loaded = () => {
         duration.value = howl.duration();
-        state.value = howl.state();
+        loading.value = false;
         howl.play();
     };
     howl.on('play', () => (playing.setInternal(true), updateTime()));
@@ -119,15 +117,15 @@ watchImmediate(howl, (howl, _, onCleanup) => {
         if (typeof res === 'number')
             settings.preview.audio.playbackRate = playbackRate.setInternal(res);
     });
-    howl.on('loaderror', () => (state.value = howl.state()));
-    howl.on('loaderror', (_, err) => ((error.value = err), howl.unload()));
-    howl.on('playerror', (_, err) => ((error.value = err), howl.unload()));
+    howl.on('loaderror', (_, err) => ((loading.value = false), (error.value = err), howl.unload()));
+    howl.on('playerror', (_, err) => ((loading.value = false), (error.value = err), howl.unload()));
     onCleanup(() => howl.off());
 
-    if (state.value == 'loaded') {
+    const state = howl.state();
+    if (state == 'loaded') {
         loaded();
     } else {
-        if (state.value == 'unloaded') howl.load();
+        if (state == 'unloaded') howl.load();
         howl.once('load', loaded);
     }
     onCleanup(() => {
@@ -137,8 +135,6 @@ watchImmediate(howl, (howl, _, onCleanup) => {
 
     node.value = (howl as any)._sounds[0]?._node;
 });
-
-const buffered = ref(0);
 
 const updateBuffered = () => {
     if (!node.value) return;
@@ -163,7 +159,7 @@ const controls = provideMediaControls({
     duration: shallowReadonly(duration),
     playbackRate,
     size: readonly(shallowRef(null)),
-    loading: computed(() => state.value === 'loading'),
+    loading: readonly(loading),
     error: shallowReadonly(error),
     node: shallowReadonly(node),
 });

@@ -81,9 +81,11 @@ img {
 .albumArt.fullscreen {
     background: none;
 
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    &:has(.fallback) {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
 
     .fallback {
         @apply max-w-128 max-h-128 rounded-md;

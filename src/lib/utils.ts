@@ -8,7 +8,7 @@ import type {
 
 import { isEqual } from '@ver0/deep-equal';
 import { useMemoize } from '@vueuse/core';
-import { computed, ref, shallowRef, toRef, toValue } from 'vue';
+import { computed, ref, shallowRef, toRef, toValue, watch } from 'vue';
 
 import type { FileEntry } from '@/lib/interop';
 
@@ -126,6 +126,17 @@ export function refWithInit<T>(
     }) as WritableComputedRef<T, T> & { reset: () => void };
     c.reset = () => (wasSet.value = false);
     return c;
+}
+
+export function linkedRef<T>(init: MaybeRefOrGetter<T>): WritableComputedRef<T, T> {
+    const wasSet = shallowRef(false);
+    const inner = shallowRef<T>();
+    const initial = computed(() => toValue(init));
+    watch(initial, () => (wasSet.value = false));
+    return computed({
+        get: () => (wasSet.value ? inner.value! : initial.value),
+        set: (v) => ((wasSet.value = true), (inner.value = v)),
+    }) as WritableComputedRef<T, T> & { reset: () => void };
 }
 
 export enum TableCellFormat {

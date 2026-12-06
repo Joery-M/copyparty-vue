@@ -5,7 +5,7 @@ useEventListener(document, 'fullscreenchange', (ev) => {
 });
 </script>
 <script setup lang="ts">
-import type { TooltipRootProps } from 'reka-ui';
+import type { TooltipRootEmits, TooltipRootProps } from 'reka-ui';
 
 import { reactiveOmit, useEventListener } from '@vueuse/core';
 import {
@@ -14,14 +14,15 @@ import {
     TooltipPortal,
     TooltipRoot,
     TooltipTrigger,
-    useForwardProps,
+    useForwardPropsEmits,
 } from 'reka-ui';
 import { shallowRef } from 'vue';
 
 const props = defineProps<TooltipRootProps & { content: string | number }>();
+const emit = defineEmits<TooltipRootEmits>();
 
 const delegatedProps = reactiveOmit(props, ['content']);
-const forwarded = useForwardProps(delegatedProps);
+const forwarded = useForwardPropsEmits(delegatedProps, emit);
 </script>
 
 <template>

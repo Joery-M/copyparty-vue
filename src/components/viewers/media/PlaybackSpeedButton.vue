@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Gauge } from '@lucide/vue';
-import { useTimeout } from '@vueuse/core';
-import { computed, shallowRef, useTemplateRef, watch, watchEffect } from 'vue';
+import { useTimeout, whenever } from '@vueuse/core';
+import { shallowRef, useTemplateRef, watch, watchEffect } from 'vue';
 
 import Tooltip from '@/components/Tooltip.vue';
 import { Button } from '@/components/ui/button';
@@ -9,13 +9,14 @@ import { HoverCard, HoverCardContent } from '@/components/ui/hover-card';
 import { Slider } from '@/components/ui/slider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useMediaControls } from '@/components/viewers/media/useMediaInterface';
-
-defineProps<{ disabled?: boolean; wrapperId: string }>();
+import { useMediaViewer } from '@/components/viewers/MediaViewer.vue';
+import { linkedRef } from '@/lib/utils';
 
 const panelOpen = shallowRef(false);
 const button = useTemplateRef('speed-button');
 
 const media = useMediaControls();
+const mediaViewerState = useMediaViewer();
 
 const hideValue = useTimeout(1000, { immediate: false, controls: true });
 
@@ -26,32 +27,35 @@ watch(
     () => media.value?.playbackRate.value,
     () => hasMedia && !panelOpen.value && hideValue.start()
 );
-const showValue = computed(() => !hideValue.ready.value && !panelOpen.value);
+const showValue = linkedRef(() => !hideValue.ready.value && !panelOpen.value);
+
+whenever(mediaViewerState.hideControls, () => (panelOpen.value = false));
 </script>
 
 <template>
     <Tooltip :content="$t('viewer.media.speed')">
-        <Tooltip
-            disabled
-            :content="$t('viewer.media.x_speed', [$n(media?.playbackRate.value ?? 0)])"
-            :open="showValue"
+        <Button
+            ref="speed-button"
+            @click="panelOpen = true"
+            @keydown.space.prevent
+            @keydown.enter.prevent
+            variant="accent"
+            size="icon-lg"
+            :aria-label="$t('viewer.media.speed')"
+            :disabled="mediaViewerState.controlsDisabled.value"
+            class="relative"
         >
-            <Button
-                ref="speed-button"
-                @click="panelOpen = true"
-                @keydown.space.prevent
-                @keydown.enter.prevent
-                variant="accent"
-                size="icon-lg"
-                :aria-label="$t('viewer.media.speed')"
-                :disabled="disabled"
+            <Gauge />
+            <Tooltip
+                :content="$t('viewer.media.x_speed', [$n(media?.playbackRate.value ?? 0)])"
+                v-model:open="showValue"
             >
-                <Gauge />
-            </Button>
-        </Tooltip>
+                <div id="tooltipTarget"></div>
+            </Tooltip>
+        </Button>
     </Tooltip>
     <HoverCard v-model:open="panelOpen" v-if="media">
-        <HoverCardContent :teleport-to="'#' + wrapperId" :reference="button?.$el">
+        <HoverCardContent :teleport-to="'#' + mediaViewerState.wrapperId" :reference="button?.$el">
             <TooltipProvider>
                 <Slider
                     tooltip
@@ -66,3 +70,11 @@ const showValue = computed(() => !hideValue.ready.value && !panelOpen.value);
         </HoverCardContent>
     </HoverCard>
 </template>
+
+<style scoped>
+@reference "@/style.css";
+
+#tooltipTarget {
+    @apply absolute left-0 top-0 size-full invisible;
+}
+</style>

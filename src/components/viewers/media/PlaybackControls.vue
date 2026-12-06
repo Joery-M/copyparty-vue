@@ -2,11 +2,12 @@
 import type { HTMLAttributes } from 'vue';
 
 import { Pause, Play, Volume, Volume1, Volume2, VolumeOff } from '@lucide/vue';
-import { computed, ref, watchEffect } from 'vue';
+import { whenever } from '@vueuse/core';
+import { computed, ref, shallowRef, watchEffect } from 'vue';
 
 import type { MediaControlsInterface } from '@/components/viewers/media/useMediaInterface';
-import type { FileEntry } from '@/lib/interop';
 
+import { useMediaViewer } from '@/components/viewers/MediaViewer.vue';
 import { formatTimeNoMs } from '@/lib/format';
 import { computedWithExternalSetter } from '@/lib/utils';
 
@@ -17,9 +18,9 @@ import { Slider } from '@shadcn/slider';
 const { media } = defineProps<{
     media: MediaControlsInterface;
     class?: HTMLAttributes['class'];
-    file: FileEntry;
-    wrapperId: string;
 }>();
+
+const mediaViewerState = useMediaViewer();
 
 const isDragging = ref(false);
 const wasPlaying = ref(false);
@@ -35,10 +36,13 @@ function writeTime(newTime: number[] | undefined) {
     if (Number.isNaN(newTime0) || !Number.isFinite(newTime0)) return;
     time.setInternal(newTime0);
     try {
-        if (media.node instanceof HTMLVideoElement) media.node.fastSeek(newTime0);
+        media.fastSeek?.(newTime0);
     } catch {}
 }
 watchEffect(() => !isDragging.value && time.setInternal(media.time.value));
+
+const showVolumeCard = shallowRef(false);
+whenever(mediaViewerState.hidePlaybackControls, () => (showVolumeCard.value = false));
 </script>
 
 <template>
@@ -68,7 +72,7 @@ watchEffect(() => !isDragging.value && time.setInternal(media.time.value));
             {{ formatTimeNoMs(time) }} / {{ formatTimeNoMs(media.duration.value) }}
         </span>
 
-        <HoverCard :open-delay="0">
+        <HoverCard :open-delay="0" v-model:open="showVolumeCard">
             <HoverCardTrigger>
                 <Button
                     variant="ghost"
@@ -88,7 +92,10 @@ watchEffect(() => !isDragging.value && time.setInternal(media.time.value));
                     <Volume v-else />
                 </Button>
             </HoverCardTrigger>
-            <HoverCardContent class="w-min h-min p-0 py-2.5" :teleport-to="'#' + wrapperId">
+            <HoverCardContent
+                class="w-min h-min p-0 py-2.5"
+                :teleport-to="'#' + mediaViewerState.wrapperId"
+            >
                 <Slider
                     class="min-h-24! px-2.5"
                     @wheel="volume += $event.deltaY / -1000"

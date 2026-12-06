@@ -3,11 +3,11 @@ import { ListVideo, ListXCorner } from '@lucide/vue';
 
 import Tooltip from '@/components/Tooltip.vue';
 import { Button } from '@/components/ui/button';
+import { useMediaViewer } from '@/components/viewers/MediaViewer.vue';
 import { useSettings } from '@/stores/useSettings';
 
-defineProps<{ disabled?: boolean; wrapperId: string }>();
-
 const settings = useSettings();
+const mediaViewerState = useMediaViewer();
 </script>
 
 <template>
@@ -29,7 +29,7 @@ const settings = useSettings();
                     ? $t('viewer.media.autoplay')
                     : $t('viewer.media.autoplay_off')
             "
-            :disabled="disabled"
+            :disabled="mediaViewerState.controlsDisabled.value"
         >
             <ListVideo v-if="settings.preview.audio.autoPlayNext" />
             <ListXCorner v-else />
