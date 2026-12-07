@@ -49,9 +49,9 @@ export namespace API {
         }
     }
 
-    export function jsonResponse<T>(res: Response): Promise<T> {
+    export async function jsonResponse<T>(res: Response): Promise<T> {
         if (res.headers.get('Content-Type') !== 'application/json') {
-            res.body?.cancel();
+            await res.body?.cancel().catch(() => null);
             throw new ApiError({ code: res.status, res });
         } else {
             return res.json();

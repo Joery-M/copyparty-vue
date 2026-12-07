@@ -68,6 +68,7 @@
     "@vue/tsconfig": "^0.9.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "sass-embedded": "^1.108.1",
     "typescript": "^6.0.2",
     "vite": "^8.4.1",

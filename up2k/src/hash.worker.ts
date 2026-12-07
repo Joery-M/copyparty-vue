@@ -67,7 +67,6 @@ async function hashFile(payload: HashWorkerPayload): Promise<string[]> {
     const file = payload.file.file;
     const chunkSize = payload.file.chunkSize;
 
-    if (!(file instanceof File)) throw new Error(`Expected blob, got ${file}`);
     const timeStart = performance.now();
 
     let offset = payload.start;
@@ -87,7 +86,7 @@ async function hashFile(payload: HashWorkerPayload): Promise<string[]> {
         hashChunks[hashI++] = hashEncoder!(await hasher!(result));
 
         // Don't wait for response
-        rpc.progress.asEvent(payload.id, sliceEnd - offset);
+        void rpc.progress.asEvent(payload.id, sliceEnd - offset);
 
         offset = sliceEnd;
 

@@ -25,12 +25,12 @@ export const useHandlers = defineStore('handlers', () => {
     const dialog = useConfirm();
     const prompt = usePrompt();
 
-    function view(dir: string[], fileName: string): void;
-    function view(file: AnyDirectoryEntry): void;
-    function view(entry: string[] | AnyDirectoryEntry, name?: string): void {
+    function view(dir: string[], fileName: string): Promise<void>;
+    function view(file: AnyDirectoryEntry): Promise<void>;
+    async function view(entry: string[] | AnyDirectoryEntry, name?: string): Promise<void> {
         const dir = Array.isArray(entry) ? entry : entry.fullPath.slice(0, -1);
         const fileName = Array.isArray(entry) ? name : entry.name;
-        router.push({
+        await router.push({
             name: 'viewer',
             params: { path: dir.concat('') },
             hash: '#' + fileName,
@@ -103,9 +103,11 @@ export const useHandlers = defineStore('handlers', () => {
                     description: () => i18n.t('error.folder_create'),
                 });
             });
-            queryCache.invalidateQueries({ key: ['tree', ...baseDir] }, true);
-            queryCache.invalidateQueries({ key: ['full-tree'] }, true);
-            queryCache.invalidateQueries({ key: ['ls', ...baseDir] }, true);
+            await Promise.all([
+                queryCache.invalidateQueries({ key: ['tree', ...baseDir] }, true),
+                queryCache.invalidateQueries({ key: ['full-tree'] }, true),
+                queryCache.invalidateQueries({ key: ['ls', ...baseDir] }, true),
+            ]);
         },
         async delete(paths: string[][]) {
             const canDelete = await dialog.reveal({
@@ -120,10 +122,12 @@ export const useHandlers = defineStore('handlers', () => {
             await API.rm(paths);
             for (const path of paths) {
                 const parentPath = path.slice(0, -1);
-                queryCache.invalidateQueries({ key: ['tree', ...parentPath] }, true);
-                queryCache.invalidateQueries({ key: ['ls', ...parentPath] }, true);
+                void Promise.all([
+                    queryCache.invalidateQueries({ key: ['tree', ...parentPath] }, true),
+                    queryCache.invalidateQueries({ key: ['ls', ...parentPath] }, true),
+                ]);
             }
-            queryCache.invalidateQueries({ key: ['full-tree'] }, true);
+            await queryCache.invalidateQueries({ key: ['full-tree'] }, true);
         },
         async copyEntriesToClipboard(entries: AnyDirectoryEntry[]) {
             const entryPaths = entries.map((v) => getApiUrl(v.fullPath));

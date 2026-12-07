@@ -75,8 +75,10 @@ export const useUploader = defineStore('uploader', () => {
             });
             await pool.execute();
 
-            queryCache.invalidateQueries({ key: ['ls', ...dir] });
-            queryCache.invalidateQueries({ key: ['tree', ...dir] });
+            await Promise.all([
+                queryCache.invalidateQueries({ key: ['ls', ...dir] }),
+                queryCache.invalidateQueries({ key: ['tree', ...dir] }),
+            ]);
             return successfulFiles;
         },
     };

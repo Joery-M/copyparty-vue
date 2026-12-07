@@ -144,7 +144,7 @@ export function useMediaSession(
 
         const prevTrackFn = () => {
             if (controls.value.time.value < 5) {
-                previewStore.gotoSiblingMedia(0);
+                void previewStore.gotoSiblingMedia(0);
             } else {
                 controls.value.time.value = 0;
             }
@@ -167,14 +167,20 @@ export function useMediaSession(
         );
 
         watchThrottled(
-            () => [controls.value.duration.value, controls.value.time.value] as const,
-            ([dur, pos]) =>
+            () =>
+                [
+                    controls.value.duration.value,
+                    controls.value.playbackRate.value,
+                    controls.value.time.value,
+                ] as const,
+            ([dur, rate, pos]) =>
                 // Could be called after unmount due to throttle
                 isMounted.value &&
                 isValidNum(dur) &&
                 isValidNum(pos) &&
                 mediaSession.setPositionState({
                     duration: dur,
+                    playbackRate: rate,
                     position: Math.min(dur, pos),
                 }),
             { throttle: 500 }

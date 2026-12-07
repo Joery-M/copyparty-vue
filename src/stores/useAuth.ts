@@ -32,7 +32,7 @@ export const useAuth = defineStore('auth', () => {
         ({ readable, writable }) => {
             if (readable.length === 0 && writable.length === 0) {
                 // If we have access to nothing, just show the login dialog
-                dialog.reveal({ canCancel: false });
+                void dialog.reveal({ canCancel: false });
             }
         },
         { once: true }
@@ -67,12 +67,14 @@ export const useAuth = defineStore('auth', () => {
                     });
                     return false;
                 })
-                .finally(() => {
-                    queryCache.invalidateQueries({ key: ['ls'] }, true);
-                    queryCache.invalidateQueries({ key: ['tree'] }, true);
-                    queryCache.invalidateQueries({ key: ['full-tree'] }, true);
-                    queryCache.invalidateQueries({ key: ['hello'] }, true);
-                }),
+                .finally(() =>
+                    Promise.all([
+                        queryCache.invalidateQueries({ key: ['ls'] }, true),
+                        queryCache.invalidateQueries({ key: ['tree'] }, true),
+                        queryCache.invalidateQueries({ key: ['full-tree'] }, true),
+                        queryCache.invalidateQueries({ key: ['hello'] }, true),
+                    ])
+                ),
         logout: () =>
             API.logout()
                 .then(() => {
@@ -88,11 +90,13 @@ export const useAuth = defineStore('auth', () => {
                         position: 'bottom-right',
                     });
                 })
-                .finally(() => {
-                    queryCache.invalidateQueries({ key: ['ls'] }, true);
-                    queryCache.invalidateQueries({ key: ['tree'] }, true);
-                    queryCache.invalidateQueries({ key: ['full-tree'] }, true);
-                    queryCache.invalidateQueries({ key: ['hello'] }, true);
-                }),
+                .finally(() =>
+                    Promise.all([
+                        queryCache.invalidateQueries({ key: ['ls'] }, true),
+                        queryCache.invalidateQueries({ key: ['tree'] }, true),
+                        queryCache.invalidateQueries({ key: ['full-tree'] }, true),
+                        queryCache.invalidateQueries({ key: ['hello'] }, true),
+                    ])
+                ),
     };
 });

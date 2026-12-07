@@ -33,10 +33,10 @@ export const usePreview = defineStore('preview', () => {
         }
     );
 
-    function gotoSiblingMedia(index: 0 | 1) {
+    async function gotoSiblingMedia(index: 0 | 1) {
         const media = nextPrevItems.value[index];
         if (!media) return;
-        router.push({
+        await router.push({
             name: 'viewer',
             params: { path: routeState.dir.concat('') },
             hash: '#' + media.name,
@@ -49,9 +49,9 @@ export const usePreview = defineStore('preview', () => {
         forceEditorType,
         nextPrevItems,
         gotoSiblingMedia,
-        close() {
+        async close() {
             // Go to the exact same route, just without a hash
-            router.push({ ...router.currentRoute.value, hash: undefined });
+            await router.push({ ...router.currentRoute.value, hash: undefined });
             // Find all opengraph meta tags and remove them
             const meta = document.head.querySelectorAll('meta');
             for (const elem of meta) {
