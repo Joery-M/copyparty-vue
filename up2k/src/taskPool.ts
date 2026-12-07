@@ -19,8 +19,8 @@ export interface TaskPoolEvents {
     'file-error': [file: IndexedFile, error: Error, step: 'hash' | 'upload'];
 
     'upload-progress': [file: IndexedFile<true>, bytes: number];
-    'hash-progress': [file: IndexedFile<false>, bytes: number];
-    'upload-done': [file: IndexedFile<false>];
+    'hash-progress': [file: IndexedFile, bytes: number];
+    'upload-done': [file: IndexedFile];
 
     /** @internal Internal event used to queue new tasks */
     'task-completed': [];

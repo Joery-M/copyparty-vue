@@ -64,7 +64,8 @@ const stringOrUndefined = (v: any) =>
         : typeof v === 'number' && !Number.isNaN(v)
           ? v.toString()
           : undefined;
-const isValidNum = (v: number) => !Number.isNaN(Number(v)) && Number.isFinite(v);
+const isValidNum = (v: number | null | undefined) =>
+    v != null && Number.isNaN(v) && Number.isFinite(v);
 
 export function useMediaMeta(f: MaybeRefOrGetter<FileEntry>) {
     const file = toRef(markRaw(f));

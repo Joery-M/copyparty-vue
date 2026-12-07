@@ -26,8 +26,8 @@ export function formatFileSize(
 }
 
 const pad = (v: number) => v.toString().padStart(2, '0');
-export function formatTime(seconds: number) {
-    if (Number.isNaN(Number(seconds))) return '0:00';
+export function formatTime(seconds: number | null | undefined) {
+    if (seconds == null || Number.isNaN(seconds)) return '0:00';
     const ms = Math.round((seconds % 1) * 100);
     const s = Math.floor(seconds % 60);
     const m = Math.floor((seconds / 60) % 60);
@@ -39,8 +39,8 @@ export function formatTime(seconds: number) {
     }
 }
 
-export function formatTimeNoMs(seconds: number) {
-    if (Number.isNaN(Number(seconds))) return '0:00';
+export function formatTimeNoMs(seconds: number | null | undefined) {
+    if (seconds == null || Number.isNaN(seconds)) return '0:00';
     const s = Math.floor(seconds % 60);
     const m = Math.floor((seconds / 60) % 60);
     const h = Math.floor(seconds / 3600);

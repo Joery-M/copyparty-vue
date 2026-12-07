@@ -32,7 +32,7 @@ export async function fetchWithProgress(
     init?: RequestInit
 ) {
     const req = await fetch(input, init);
-    const size = parseInt(req.headers.get('Content-Length') ?? '0') ?? 0;
+    const size = parseInt(req.headers.get('Content-Length') ?? '0') || 0;
     let transferred = 0;
     const reader = req.body!.getReader();
     const stream = new ReadableStream({

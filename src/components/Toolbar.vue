@@ -25,7 +25,7 @@ const auth = useAuth();
 const routeState = useRouteState();
 const uploader = useUploader();
 const listDirQuery = useListDirQuery();
-const diskUsage = useDiskUsage();
+const disksage = useDiskUsage();
 
 const fileDialog = useFileDialog({ reset: true });
 

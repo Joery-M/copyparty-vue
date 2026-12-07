@@ -123,7 +123,7 @@ export class Up2K {
             // Kinda annoying losing performance just to be able to index a set
             const missing = Array.from(rdFlatten(state.pf, dirs));
             missing.sort();
-            const rdMissingRef = Array.from(state.rdMissingRef ?? []);
+            const rdMissingRef = Array.from(state.rdMissingRef);
             let match = rdMissingRef.length == missing.length;
             const aa = match ? missing.length : 0;
 

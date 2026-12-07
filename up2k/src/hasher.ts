@@ -11,7 +11,7 @@ import type {
 export interface HasherEvents {
     /** @internal Internal event used to queue new tasks */
     workerIdle: [];
-    progress: [file: IndexedFile<false>, bytes: number];
+    progress: [file: IndexedFile, bytes: number];
 }
 
 export interface HasherOptions {
@@ -20,7 +20,7 @@ export interface HasherOptions {
 }
 
 export class Hasher {
-    private static workers: HashWorkerWrapper[];
+    private static workers: HashWorkerWrapper[] = [];
     private static idleWorkers: HashWorkerWrapper[];
     static get activeWorkerCount() {
         return this.workers.length - this.idleWorkers.length;
@@ -32,7 +32,7 @@ export class Hasher {
     private wantsWorkerQueue: ((w: HashWorkerWrapper) => void)[] = [];
 
     constructor(private options: HasherOptions) {
-        if (!Hasher.workers) {
+        if (Hasher.workers.length < options.concurrency) {
             Hasher.workers = Array.from({ length: options.concurrency }).map(
                 () => new HashWorkerWrapper((...args) => this.onHashProgress(...args))
             );
@@ -92,7 +92,7 @@ export class Hasher {
         this.events.emit('workerIdle');
     }
 
-    private onHashProgress(entry: IndexedFile<false>, hashed: number) {
+    private onHashProgress(entry: IndexedFile, hashed: number) {
         const bytesDone = (this.hashedMap.get(entry.name) ?? 0) + hashed;
         this.events.emit('progress', entry, bytesDone);
         this.hashedMap.set(entry.name, bytesDone);
@@ -147,9 +147,9 @@ class HashWorkerWrapper {
     private rpc;
     public ready;
     private index = 0;
-    private indexMap = new Map<number, IndexedFile<false>>();
+    private indexMap = new Map<number, IndexedFile>();
 
-    constructor(progress: (entry: IndexedFile<false>, bytes: number) => void) {
+    constructor(progress: (entry: IndexedFile, bytes: number) => void) {
         this.rpc = createBirpc<WorkerFunctions, OrchestratorFunctions>(
             {
                 progress: (id, bytes) => {

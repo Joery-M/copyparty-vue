@@ -1,6 +1,7 @@
 import { basename } from 'pathe';
 
-import { API } from '@/lib/api';
+import type { API } from '@/lib/api';
+
 import { pathToParts } from '@/lib/utils';
 
 import { classifyExtension, FileClassification } from './classifyExt';
@@ -41,7 +42,7 @@ export class FileEntry extends BaseDirectoryEntry {
     constructor(cwd: string[], input: API.ListDirectoryEntry) {
         super(cwd, classifyExtension(input.ext), input);
 
-        if (input.ext != null && input.ext !== '---') this.extension = input.ext;
+        if (input.ext !== '%' && input.ext !== '---') this.extension = input.ext;
     }
 }
 

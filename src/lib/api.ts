@@ -74,9 +74,7 @@ export namespace API {
                 let curLeaf: FileTreeResponseRecursive | undefined = res;
                 const depth: string[] = [];
                 while (curLeaf) {
-                    const key = Object.keys(curLeaf!).find((k) =>
-                        k.startsWith('k')
-                    ) as `k${string}`;
+                    const key = Object.keys(curLeaf).find((k) => k.startsWith('k')) as `k${string}`;
 
                     const children = key ? curLeaf.a.concat(key.slice(1)) : curLeaf.a;
                     tree.set(

@@ -6,7 +6,7 @@ export type IndexedFile<Hashed extends boolean = false> = {
 
 export interface HashWorkerPayload {
     id: number;
-    file: IndexedFile<false>;
+    file: IndexedFile;
     start: number;
     end: number;
     chunkCount: number;

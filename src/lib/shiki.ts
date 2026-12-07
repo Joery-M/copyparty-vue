@@ -78,7 +78,7 @@ const langs = [
 ];
 
 export class CustomShiki {
-    static shiki: Promise<HighlighterCore>;
+    static shiki?: Promise<HighlighterCore>;
 
     static async getInstance() {
         if (CustomShiki.shiki) {

@@ -31,7 +31,7 @@ export default defineConfig((env) => ({
     server: {
         proxy: {
             '/api': {
-                target: loadEnv('', '').VITE_COPYPARTY_HOST!,
+                target: loadEnv('', '')['VITE_COPYPARTY_HOST'],
                 changeOrigin: true,
                 rewrite: (path) => path.replace(/^\/api/, ''),
             },
