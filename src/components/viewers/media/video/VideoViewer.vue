@@ -111,7 +111,7 @@ useEventListener(video, ['progress', 'timeupdate'], updateBuffered);
 
 useRafFn(() => {
     if (!video.value) return;
-    buffering.value = video.value?.readyState < 3;
+    buffering.value = !video.value.ended && video.value?.readyState < 3;
 });
 
 const controls = provideMediaControls({
